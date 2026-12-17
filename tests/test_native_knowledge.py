@@ -7,14 +7,14 @@ from unittest.mock import patch
 
 import httpx2
 from opentelemetry import baggage, context
-from integration_schemas import RecommendationRun
-from recommendation_history import render_recommendation_history
+from backend.api.integration_schemas import RecommendationRun
+from backend.reporting.recommendation_history import render_recommendation_history
 from scenarios import load_v2_scenarios
-from recommendations.execution import ExecutionSettings
-from recommendations.inference import DiagnosticProvenance, InferenceConfig, OperationError
-from recommendations.knowledge import ENDPOINT, REMOTE, _page, _BoundedStream, Knowledge
-from recommendations.document_policy import public_url
-from recommendations.mcp_e6_adapter import run_mcp_recommendations
+from backend.recommendations.execution import ExecutionSettings
+from backend.recommendations.inference import DiagnosticProvenance, InferenceConfig, OperationError
+from backend.recommendations.knowledge import ENDPOINT, REMOTE, _page, _BoundedStream, Knowledge
+from backend.recommendations.document_policy import public_url
+from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations
 from test_e6_evidence import fixture_scan
 from test_mcp_engine import SOURCE_URL, SOURCE_ID, _Runtime, _Session, _response, _tool, _empty_result
 
@@ -92,7 +92,7 @@ class NativeKnowledgeTests(TestCase):
             self.assertFalse(kwargs["trust_env"])
             self.assertEqual(kwargs["max_redirects"], 0)
             return real_client(transport=httpx2.MockTransport(self.respond), **kwargs)
-        with patch("recommendations.knowledge.httpx2.AsyncClient", offline):
+        with patch('backend.recommendations.knowledge.httpx2.AsyncClient', offline):
             self.result = run_mcp_recommendations(
                 report or fixture_scan("MANAGED")[0], InferenceConfig(profile="synthetic", region="us-east-1", model_id=MODEL),
                 evaluated_account=None, provenance=DiagnosticProvenance(None, None, "synthetic_scenario", True),

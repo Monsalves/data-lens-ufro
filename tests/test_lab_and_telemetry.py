@@ -18,11 +18,11 @@ _TESTS_DIR = str(Path(__file__).resolve().parent)
 if _TESTS_DIR not in sys.path:
     sys.path.insert(0, _TESTS_DIR)
 
-import main
-from integration_api import create_app
-from integration_storage import MemoryStore
-from recommendations.evidence_adapter import adapt_e6_report, is_skipped_by_config
-from recommendations.inference import (
+import backend.main as main
+from backend.api.integration_api import create_app
+from backend.storage.integration_storage import MemoryStore
+from backend.recommendations.evidence_adapter import adapt_e6_report, is_skipped_by_config
+from backend.recommendations.inference import (
     ConverseResult,
     DiagnosticProvenance,
     InferenceConfig,
@@ -33,7 +33,7 @@ from recommendations.inference import (
     is_pseudonymized_account_ref,
     validate_diagnostic_provenance,
 )
-from recommendations.telemetry import (
+from backend.recommendations.telemetry import (
     EXPORT_CSV_COLUMNS,
     AttemptTelemetry,
     ExperimentLimits,
@@ -547,8 +547,8 @@ class RegressionFixesTests(TestCase):
         self.assertEqual(len(runtime.requests), 1)
 
     def test_hallazgo_4_probe_opt_in_omitted_operations_and_not_authorized_vs_access_denied(self) -> None:
-        from assessment.aws_reader import Reader
-        from assessment.e6_model import Probe, Scan
+        from backend.assessment.aws_reader import Reader
+        from backend.assessment.e6_model import Probe, Scan
 
         # 1) Probe.api with opt_in=False registers omitted_operations without inventing AWS calls
         fake_session = _FakeAwsSession(
@@ -713,7 +713,7 @@ class TemporaryInferenceSessionTests(IsolatedAsyncioTestCase):
             account_id=acct_same,
             arn=readonly_arn,
         )
-        with patch("main.temporary_session", return_value=readonly_session):
+        with patch('backend.main.temporary_session', return_value=readonly_session):
             async with AsyncClient(transport=transport, base_url="http://127.0.0.1:8830") as client:
                 r_bad = await client.post(
                     "/api/v1/lab/inference-sessions/temporary",
@@ -742,7 +742,7 @@ class TemporaryInferenceSessionTests(IsolatedAsyncioTestCase):
                 ]
             ),
         )
-        with patch("main.temporary_session", return_value=inf_session):
+        with patch('backend.main.temporary_session', return_value=inf_session):
             async with AsyncClient(transport=transport, base_url="http://127.0.0.1:8830") as client:
                 r_create = await client.post(
                     "/api/v1/lab/inference-sessions/temporary",
@@ -862,7 +862,7 @@ class TemporaryInferenceSessionTests(IsolatedAsyncioTestCase):
         expired_session = _FakeAwsSession(region="us-east-1", account_id=acct_same, arn=inf_arn)
         expired_session.client = lambda service, **_kw: expired_sts
 
-        with patch("main.temporary_session", return_value=inf_session):
+        with patch('backend.main.temporary_session', return_value=inf_session):
             async with AsyncClient(transport=transport, base_url="http://127.0.0.1:8830") as client:
                 r_create2 = await client.post(
                     "/api/v1/lab/inference-sessions/temporary",
@@ -875,7 +875,7 @@ class TemporaryInferenceSessionTests(IsolatedAsyncioTestCase):
                 )
                 sess2_id = r_create2.json()["id"]
 
-        with patch("main.temporary_session", return_value=expired_session):
+        with patch('backend.main.temporary_session', return_value=expired_session):
             async with AsyncClient(transport=transport, base_url="http://127.0.0.1:8830") as client:
                 r_exp = await client.post(
                     "/api/v1/lab/preflight",
@@ -943,7 +943,7 @@ class TemporaryInferenceSessionTests(IsolatedAsyncioTestCase):
 
         app = create_app(store=MemoryStore(), local_lab=True, local_profiles=True)
         transport = ASGITransport(app=app, client=("127.0.0.1", 50000))
-        with patch("main.temporary_session", return_value=session):
+        with patch('backend.main.temporary_session', return_value=session):
             async with AsyncClient(transport=transport, base_url="http://127.0.0.1:8830") as client:
                 r_create = await client.post(
                     "/api/v1/lab/inference-sessions/temporary",

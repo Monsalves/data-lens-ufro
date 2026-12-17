@@ -3,7 +3,7 @@
 import json
 from urllib.parse import quote
 
-from recommendations.mcp_output import validate_output
+from backend.recommendations.mcp_output import validate_output
 from test_mcp_output_validation import SOURCES, SOURCE_ID, SOURCE_URL, _Base
 
 

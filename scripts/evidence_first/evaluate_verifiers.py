@@ -19,16 +19,16 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from recommendations.evidence_verification import (
+from backend.recommendations.evidence_verification import (
     VERDICT_SCHEMA, VERDICTS, VERIFICATION_PROMPT, validate_verdict, verification_payload,
 )
-from recommendations.evidence_adapter import SensitiveLeakError, assert_no_report_literals
-from recommendations.document_policy import check_credentials, public_url
-from recommendations.inference import InferenceConfig, _build_output_config, _inference_client_config
-from recommendations.mcp_capabilities import _base_model_id, public_model_limits, supports_mcp_structured_output
-from recommendations.mcp_output import OutputValidationError, parse_output
-from recommendations.telemetry import calculate_cost_estimate
-from recommendations.mcp_e6_adapter import prepare_e6_input
+from backend.recommendations.evidence_adapter import SensitiveLeakError, assert_no_report_literals
+from backend.recommendations.document_policy import check_credentials, public_url
+from backend.recommendations.inference import InferenceConfig, _build_output_config, _inference_client_config
+from backend.recommendations.mcp_capabilities import _base_model_id, public_model_limits, supports_mcp_structured_output
+from backend.recommendations.mcp_output import OutputValidationError, parse_output
+from backend.recommendations.telemetry import calculate_cost_estimate
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input
 
 
 DEFAULT_DATASET = ROOT / "tests" / "scenarios" / "evidence_first" / "verifier-cases.jsonl"

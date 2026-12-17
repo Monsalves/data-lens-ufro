@@ -9,11 +9,11 @@ from unittest import IsolatedAsyncioTestCase
 
 from httpx import ASGITransport, AsyncClient
 
-from integration_api import create_app
-from integration_storage import MemoryStore
-from recommendations.autonomous import EVIDENCE_PROMPT, PROMPT, REPAIR_PROMPT, REVIEW_PROMPT
-from recommendations.autonomous_settings import DEFAULTS, ORIENTATION
-from recommendations.mcp_e6_adapter import prepare_e6_input, run_mcp_recommendations
+from backend.api.integration_api import create_app
+from backend.storage.integration_storage import MemoryStore
+from backend.recommendations.autonomous import EVIDENCE_PROMPT, PROMPT, REPAIR_PROMPT, REVIEW_PROMPT
+from backend.recommendations.autonomous_settings import DEFAULTS, ORIENTATION
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input, run_mcp_recommendations
 from scripts.v2_int_01.freeze import FIXTURES
 from strands.tools.mcp.mcp_agent_tool import MCPAgentTool
 from mcp.types import Tool

@@ -6,11 +6,11 @@ import json
 from unittest import TestCase
 from unittest.mock import patch
 
-from recommendations.evidence_adapter import adapt_e6_report
-from recommendations.execution import ExecutionSettings
-from recommendations.inference import DiagnosticProvenance, InferenceConfig
-from recommendations.mcp_e6_adapter import run_mcp_recommendations
-from recommendations.mcp_output import OUTPUT_SCHEMA, OutputValidationError, validate_output
+from backend.recommendations.evidence_adapter import adapt_e6_report
+from backend.recommendations.execution import ExecutionSettings
+from backend.recommendations.inference import DiagnosticProvenance, InferenceConfig
+from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations
+from backend.recommendations.mcp_output import OUTPUT_SCHEMA, OutputValidationError, validate_output
 from test_e6_evidence import fixture_scan
 from test_mcp_engine import MODEL, SOURCE_ID, SOURCE_URL, _MCP, _Runtime, _Session, _response, _tool
 
@@ -176,7 +176,7 @@ class CorrectionLoopTests(_Base):
         events = []
         runtime = _Runtime([self.search(), self.final(self.item(reason=LEAKED_URL)), self.final(self.item())])
         mcp = _MCP()
-        from recommendations.mcp_e6_adapter import run_mcp_recommendations as run
+        from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations as run
         result = run(self.report, self.config, evaluated_account=None, provenance=self.provenance,
                      session_factory=lambda _settings: _Session(runtime), mcp_client_factory=lambda: mcp,
                      event_callback=events.append)
@@ -339,7 +339,7 @@ class CorrectionLoopTests(_Base):
 
     def test_expired_deadline_during_correction_event_prevents_dispatch(self):
         runtime = _Runtime([self.final(text="{}"), self.final()])
-        with patch("recommendations.mcp_engine.time.monotonic", return_value=0) as clock:
+        with patch('backend.recommendations.mcp_engine.time.monotonic', return_value=0) as clock:
             def advance(event):
                 if event["kind"] == "correction_started":
                     clock.return_value = 91
@@ -384,7 +384,7 @@ class CorrectionLoopTests(_Base):
 
 class TechnicalHistoryTests(TestCase):
     def test_attempt_table_shows_correction_cost_and_escaped_rejection(self):
-        from recommendation_history import _render_attempts
+        from backend.reporting.recommendation_history import _render_attempts
 
         html = _render_attempts([
             {"attempt_number": 1, "usage_status": "measured", "estimated_cost_usd": 0.01, "stop_reason": "end_turn",
@@ -399,7 +399,7 @@ class TechnicalHistoryTests(TestCase):
         self.assertIn("No calculado", html)
 
     def test_attempt_table_includes_only_escaped_classification(self):
-        from recommendation_history import _render_attempts
+        from backend.reporting.recommendation_history import _render_attempts
         detail = {"code": "InvalidRecommendationOutput", "field": "$.limitations[0]",
                   "condition": "Retira el enlace.", "category": "url", "cause": "<scheme>"}
         html = _render_attempts([{"validation_error": detail}])

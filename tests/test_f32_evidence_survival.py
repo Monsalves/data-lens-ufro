@@ -19,9 +19,9 @@ import json
 from pathlib import Path
 from unittest import TestCase
 
-from assessment.e6_catalog import CATALOG
-from assessment.e6_sanitize import SANITIZER_VERSION, sanitize_report, sanitize_report_with_audit
-from recommendations.evidence_adapter import EVIDENCE_ADAPTER_VERSION, adapt_e6_report
+from backend.assessment.e6_catalog import CATALOG
+from backend.assessment.e6_sanitize import SANITIZER_VERSION, sanitize_report, sanitize_report_with_audit
+from backend.recommendations.evidence_adapter import EVIDENCE_ADAPTER_VERSION, adapt_e6_report
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent

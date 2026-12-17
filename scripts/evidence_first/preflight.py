@@ -12,9 +12,9 @@ shell that starts serve_local.sh; the value `default` selects the pinned awslabs
 import argparse
 import json
 
-from recommendations.evidence_first import DEFAULT_SELECTOR_MODEL_ID
-from recommendations.evidence_preflight import check_mcp_servers, preflight_plan
-from recommendations.execution import DEFAULT_VERIFIER_MODEL_ID, ExecutionSettings
+from backend.recommendations.evidence_first import DEFAULT_SELECTOR_MODEL_ID
+from backend.recommendations.evidence_preflight import check_mcp_servers, preflight_plan
+from backend.recommendations.execution import DEFAULT_VERIFIER_MODEL_ID, ExecutionSettings
 
 
 def main():

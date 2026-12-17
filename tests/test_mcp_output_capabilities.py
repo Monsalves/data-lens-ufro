@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from recommendations.mcp_capabilities import public_model_limits, supports_mcp_structured_output
+from backend.recommendations.mcp_capabilities import public_model_limits, supports_mcp_structured_output
 
 
 class StructuredOutputCapabilityTests(TestCase):

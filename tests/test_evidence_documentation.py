@@ -4,12 +4,12 @@ from contextlib import ExitStack
 from types import SimpleNamespace
 from unittest import TestCase
 
-from recommendations.evidence_documentation import (
+from backend.recommendations.evidence_documentation import (
     LICENSE, PACKAGE, SERVER, TOOLS, UPSTREAM_VERSION, DocumentationKnowledge,
     _doc_url, documentation_stdio_factory, make_evidence_knowledge,
 )
-from recommendations.evidence_research import EvidenceKnowledge
-from recommendations.inference import OperationError
+from backend.recommendations.evidence_research import EvidenceKnowledge
+from backend.recommendations.inference import OperationError
 
 
 class EvidenceDocumentationTests(TestCase):

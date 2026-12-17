@@ -8,7 +8,7 @@ from unittest.mock import Mock
 from botocore import xform_name
 from botocore.session import get_session
 
-from diagnostic_aws import DiagnosticOperationError, DiagnosticScopeError, DiagnosticSession, OPERATION_ACTIONS
+from backend.diagnostics.diagnostic_aws import DiagnosticOperationError, DiagnosticScopeError, DiagnosticSession, OPERATION_ACTIONS
 
 
 ACCOUNT = "123456789012"

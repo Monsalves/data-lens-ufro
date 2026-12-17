@@ -10,12 +10,12 @@ from unittest.mock import patch
 
 from httpx import ASGITransport, AsyncClient
 
-from integration_api import create_app
-from integration_schemas import RecommendationRun
-from integration_storage import MemoryStore
-from local_recommendation_export import ROOT_NAME, downloads_directory, export_execution
-from recommendations.autonomous_settings import ORIENTATION
-from recommendations.mcp_e6_adapter import prepare_e6_input
+from backend.api.integration_api import create_app
+from backend.api.integration_schemas import RecommendationRun
+from backend.storage.integration_storage import MemoryStore
+from backend.reporting.local_recommendation_export import ROOT_NAME, downloads_directory, export_execution
+from backend.recommendations.autonomous_settings import ORIENTATION
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input
 from test_integration_api import ORIGIN, PREFIX
 from test_recommendations_api import ACCOUNT, REGION, SENTINEL, archive, archived_fixture
 
@@ -204,7 +204,7 @@ class ExportApiTests(IsolatedAsyncioTestCase):
 
     async def test_renderer_failure_still_exports_history_and_exact_payload(self):
         client = await self.client_for(SONNET, local_auto_export=True, recommendation_runner=simulated_result)
-        with patch("local_recommendation_export._render_report", side_effect=OSError):
+        with patch('backend.reporting.local_recommendation_export._render_report', side_effect=OSError):
             path, run = await self.run_to_completion(client, "autonomous", False)
         self.assertEqual(run["status"], "completed")
         self.assertEqual(run["local_export"]["status"], "partial")

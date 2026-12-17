@@ -11,8 +11,8 @@ from unittest.mock import patch
 import boto3
 from botocore.stub import Stubber
 
-from inventory import collect_inventory
-import main as backend_main
+from backend.discovery.inventory import collect_inventory
+import backend.main as backend_main
 
 
 REGION = "us-east-1"

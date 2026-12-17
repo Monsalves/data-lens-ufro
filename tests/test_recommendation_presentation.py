@@ -1,7 +1,7 @@
 from unittest import TestCase
 
-from integration_schemas import Recommendation, Recommendations
-from recommendations.presentation import present_recommendations, recommendation_display_map, resource_names
+from backend.api.integration_schemas import Recommendation, Recommendations
+from backend.recommendations.presentation import present_recommendations, recommendation_display_map, resource_names
 
 
 class RecommendationPresentationTests(TestCase):

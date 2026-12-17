@@ -4,11 +4,11 @@ from copy import deepcopy
 import json
 from unittest import TestCase
 
-from assessment.e6 import run
-from assessment.e6_html import validate
-from assessment.engine import scan_scope
-from assessment.e6_sanitize import sanitize_report
-from integration_schemas import E6Report
+from backend.assessment.e6 import run
+from backend.assessment.e6_html import validate
+from backend.assessment.engine import scan_scope
+from backend.assessment.e6_sanitize import sanitize_report
+from backend.api.integration_schemas import E6Report
 from test_e6_evidence import CONNECTION, EvidenceSession, fixture_scan, main, measurement, vector_scope
 
 

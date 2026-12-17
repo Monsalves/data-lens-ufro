@@ -6,10 +6,10 @@ from urllib.parse import quote
 
 from botocore.exceptions import ClientError
 
-from candidates import candidate_report
-from main import CLIENT_CONFIG, discovery_report
-from relations import CLASSIC, CORE, RelationshipReader, segment
-from iam_candidates import CORE_PRINCIPAL, LAMBDA_PRINCIPAL
+from backend.discovery.candidates import candidate_report
+from backend.main import CLIENT_CONFIG, discovery_report
+from backend.discovery.relations import CLASSIC, CORE, RelationshipReader, segment
+from backend.discovery.iam_candidates import CORE_PRINCIPAL, LAMBDA_PRINCIPAL
 
 
 REGION = "us-east-1"

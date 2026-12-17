@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from botocore.exceptions import ClientError
 
-from integration_aws import OperationError, Operations
+from backend.infrastructure.integration_aws import OperationError, Operations
 from test_assessment import CONNECTION, FixtureSession
 from test_topology import ACCOUNT, CALLER, KB1, KB2, REGION, e4_report
 
@@ -63,13 +63,13 @@ class IntegrationAwsTests(TestCase):
             with patch.dict(environ, {
                 "AWS_CONFIG_FILE": str(config), "AWS_SHARED_CREDENTIALS_FILE": str(credentials),
                 "AWS_PROFILE": "other", "AWS_EC2_METADATA_DISABLED": "true",
-            }, clear=True), patch("main.create_session") as factory:
+            }, clear=True), patch('backend.main.create_session') as factory:
                 self.assertEqual(self.operations.local_profiles(), ["default", "sso-qa", "temporary"])
                 factory.assert_not_called()
 
     def test_discovery_preserves_partial_results_and_uses_explicit_profile(self):
         session = IntegrationSession()
-        with patch("main.create_session", return_value=session) as connect:
+        with patch('backend.main.create_session', return_value=session) as connect:
             result = self.operations.discover("fixture", REGION, CONNECTION)
         settings, = connect.call_args.args
         self.assertEqual((settings.profile, settings.region, settings.credential_source), ("fixture", REGION, "profile"))
@@ -84,7 +84,7 @@ class IntegrationAwsTests(TestCase):
             (IntegrationSession(region="us-west-2"), "us-west-2"),
             (IntegrationSession(arn=CALLER.replace("arn:aws:", "arn:aws-cn:")), REGION),
         ):
-            with self.subTest(arn=session.arn, region=region), patch("main.create_session", return_value=session):
+            with self.subTest(arn=session.arn, region=region), patch('backend.main.create_session', return_value=session):
                 with self.assertRaises(OperationError) as error:
                     self.operations.discover("fixture", region, CONNECTION)
                 self.assertEqual(error.exception.code, "AwsScopeMismatch")
@@ -92,7 +92,7 @@ class IntegrationAwsTests(TestCase):
 
     def test_expired_token_stops_discovery_without_disclosing_aws_message(self):
         session = IntegrationSession(error="ExpiredToken")
-        with patch("main.create_session", return_value=session), self.assertRaises(OperationError) as error:
+        with patch('backend.main.create_session', return_value=session), self.assertRaises(OperationError) as error:
             self.operations.discover("fixture", REGION, CONNECTION)
         self.assertEqual(error.exception.status, 401)
         self.assertNotIn("PRIVATE_AWS_MESSAGE", str(error.exception))
@@ -102,7 +102,7 @@ class IntegrationAwsTests(TestCase):
         snapshot = e4_report()
         link_id = snapshot["review"]["links"][0]["id"]
         reviewed = self.operations.review(snapshot, [{"action": "reject", "link_id": link_id, "reason": "Fixture"}])
-        with patch("main.create_session") as connect:
+        with patch('backend.main.create_session') as connect:
             for bases, links in (([], []), (["BAD"], []), ([], [link_id])):
                 with self.subTest(bases=bases, links=links), self.assertRaises(OperationError) as error:
                     self.operations.resolve(reviewed, "fixture", REGION, CONNECTION, bases, links)
@@ -114,7 +114,7 @@ class IntegrationAwsTests(TestCase):
         link_id = snapshot["review"]["links"][0]["id"]
         session = IntegrationSession()
         progress = []
-        with patch("main.create_session", return_value=session):
+        with patch('backend.main.create_session', return_value=session):
             topology = self.operations.resolve(snapshot, "fixture", REGION, CONNECTION, [KB2], [link_id])
             report = self.operations.evaluate(topology, "fixture", REGION, CONNECTION, [KB2], [link_id], 30, False, progress.append)
         self.assertEqual(topology["status"], "complete")
@@ -137,10 +137,10 @@ class IntegrationAwsTests(TestCase):
     def test_t11_decoy_values_never_leak_into_cache_evidence_storage_export_logs_or_prompt(self):
         import json
         import logging
-        from assessment.aws_reader import Reader
-        from assessment.e6_sanitize import sanitize_report
-        from integration_storage import MemoryStore
-        from recommendations.mcp_e6_adapter import prepare_e6_input
+        from backend.assessment.aws_reader import Reader
+        from backend.assessment.e6_sanitize import sanitize_report
+        from backend.storage.integration_storage import MemoryStore
+        from backend.recommendations.mcp_e6_adapter import prepare_e6_input
         from test_e6_evidence import fixture_scan
 
         decoys = {
@@ -371,21 +371,21 @@ class IntegrationAwsTests(TestCase):
             self.assertNotIn(private, prompt)
 
     def test_t12_diagnostic_session_blocks_bedrock_runtime_and_recommend_requires_separate_identity(self):
-        from diagnostic_aws import DiagnosticOperationError, DiagnosticSession
-        from integration_aws import InferenceSettings
+        from backend.diagnostics.diagnostic_aws import DiagnosticOperationError, DiagnosticSession
+        from backend.infrastructure.integration_aws import InferenceSettings
 
         diag = DiagnosticSession(IntegrationSession(), ACCOUNT, "aws")
         with self.assertRaises(DiagnosticOperationError):
             diag.client("bedrock-runtime", region_name=REGION)
 
-        with patch("main.create_session") as create:
+        with patch('backend.main.create_session') as create:
             with self.assertRaises(OperationError) as disabled:
                 self.operations.recommend(None, ACCOUNT, "model-1", "sys", "usr")
             self.assertEqual((disabled.exception.status, disabled.exception.code), (503, "RecommendationsDisabled"))
             create.assert_not_called()
 
         same_account = IntegrationSession(account=ACCOUNT, arn=CALLER, region=REGION)
-        with patch("main.create_session", return_value=same_account):
+        with patch('backend.main.create_session', return_value=same_account):
             with self.assertRaises(OperationError) as conflict:
                 self.operations.recommend(InferenceSettings("inf-same", REGION), ACCOUNT, "model-1", "sys", "usr")
             self.assertEqual((conflict.exception.status, conflict.exception.code), (409, "InferenceAccountConflict"))
@@ -406,7 +406,7 @@ class IntegrationAwsTests(TestCase):
                 return super().answer(service, operation, params)
 
         inf_session = _InferenceSession()
-        with patch("main.create_session", return_value=inf_session) as create:
+        with patch('backend.main.create_session', return_value=inf_session) as create:
             text, usage = self.operations.recommend(InferenceSettings("inf-prod", REGION), ACCOUNT, "model-1", "sys", "usr")
         self.assertEqual(text, '{"recommendations":[]}')
         self.assertEqual(usage, {"input_tokens": 12, "output_tokens": 5})

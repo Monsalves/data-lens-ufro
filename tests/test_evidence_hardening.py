@@ -13,21 +13,21 @@ from httpx import ASGITransport, AsyncClient
 from mcp.types import Tool
 from strands.tools.mcp import MCPAgentTool
 
-from integration_api import create_app
-from integration_storage import MemoryStore
-from recommendations.diagnostic_evidence import DiagnosticEvidence, compact_diagnostic
-from recommendations.evidence_documentation import (
+from backend.api.integration_api import create_app
+from backend.storage.integration_storage import MemoryStore
+from backend.recommendations.diagnostic_evidence import DiagnosticEvidence, compact_diagnostic
+from backend.recommendations.evidence_documentation import (
     DEFAULT_DOCUMENTATION_STDIO, DocumentationKnowledge, make_evidence_knowledge, resolve_documentation_stdio,
 )
-from recommendations.evidence_first import EvidenceFirstRun
-from recommendations.evidence_preflight import (
+from backend.recommendations.evidence_first import EvidenceFirstRun
+from backend.recommendations.evidence_preflight import (
     STAGE_POLICY, check_mcp_servers, preflight_plan, require_mcp_servers, require_plan, stage_output_tokens,
     stage_plan,
 )
-from recommendations.execution import ExecutionSettings
-from recommendations.inference import DiagnosticProvenance, InferenceConfig, OperationError
-from recommendations.mcp_e6_adapter import prepare_e6_input, run_mcp_recommendations
-from recommendations.mcp_grounding import Grounding
+from backend.recommendations.execution import ExecutionSettings
+from backend.recommendations.inference import DiagnosticProvenance, InferenceConfig, OperationError
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input, run_mcp_recommendations
+from backend.recommendations.mcp_grounding import Grounding
 from scripts.v2_int_01.freeze import FIXTURES
 from test_assessment import REGION
 from test_evidence_first import EvidenceScenarioRuntime, PUBLIC_SECTION
@@ -353,7 +353,7 @@ class ExtraResearchFamilyTests(TestCase):
         self.assertEqual(error.exception.code, "InvalidEvidenceResearch")
 
     def test_the_research_prompt_names_the_family_rule(self):
-        from recommendations.evidence_research import RESEARCH_PROMPT
+        from backend.recommendations.evidence_research import RESEARCH_PROMPT
 
         self.assertIn("no inventes familias", RESEARCH_PROMPT)
 
@@ -381,7 +381,7 @@ class ResearchScopeAndEvidenceTests(TestCase):
         self.assertEqual(archived[-1]["evidence_ledger"]["stages"][-1]["status"], "failed")
 
     def test_known_findings_outside_the_focus_are_filtered_but_invented_ones_stay_fatal(self):
-        from recommendations.evidence_research import validate_research
+        from backend.recommendations.evidence_research import validate_research
 
         run = self.prepared()
         with run.stack:
@@ -500,7 +500,7 @@ class ToolFailureAndCancellationTests(TestCase):
 class DocumentationConfigurationTests(TestCase):
     def resolve(self, value, *, found=True):
         env = {} if value is None else {"DATA_LENS_DOCUMENTATION_MCP_STDIO": value}
-        with patch("recommendations.evidence_documentation.which", return_value="/usr/bin/uvx" if found else None):
+        with patch('backend.recommendations.evidence_documentation.which', return_value="/usr/bin/uvx" if found else None):
             return resolve_documentation_stdio(env)
 
     def test_every_cause_of_a_missing_configuration_is_distinguished(self):
@@ -579,7 +579,7 @@ class McpPreflightTests(TestCase):
                                     documentation_client_factory=lambda: self.Docs(("search_documentation",)))
         self.assertEqual(partial["servers"]["documentation"]["status"], "tools_missing")
         self.assertEqual(partial["servers"]["documentation"]["missing_tools"], ["read_documentation"])
-        with patch("recommendations.evidence_documentation.which", return_value=None):
+        with patch('backend.recommendations.evidence_documentation.which', return_value=None):
             unset = check_mcp_servers("documentation", resolution=resolve_documentation_stdio({}))
         self.assertEqual(unset["servers"]["documentation"]["reason"], "env_var_missing")
         self.assertIn("serve_local.sh", unset["failures"][0])

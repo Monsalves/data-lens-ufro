@@ -10,8 +10,8 @@ from unittest.mock import patch
 
 from botocore.stub import Stubber
 
-import main
-from relations import CLASSIC, CORE, relationship_report
+import backend.main as main
+from backend.discovery.relations import CLASSIC, CORE, relationship_report
 from test_inventory import offline_session
 
 

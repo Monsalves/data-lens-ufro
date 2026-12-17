@@ -23,7 +23,7 @@ I5 añade recomendaciones opcionales mediante Amazon Bedrock sobre fotografías 
 
 | Componente | Responsabilidad en I1 |
 | --- | --- |
-| Python E0–E7 | Descubrimiento, revisión, topología y evaluación. El comando `main.py scan` genera evidencia E6 v1.1. La evaluación histórica continúa disponible en `scan --legacy` y E7. |
+| Python E0–E7 | Descubrimiento, revisión, topología y evaluación. El comando `backend/main.py scan` genera evidencia E6 v1.1. La evaluación histórica continúa disponible en `scan --legacy` y E7. |
 | Contrato E6 | Esquema `1.1`, catálogo `2026-12-03` y cinco pilares. También se abren reportes PDF `1.0 / 2026-11-28`. `assessment/e6_catalog.py` define las 18 mediciones y los dos enriquecimientos condicionales. `assessment/e6_model.py` construye el reporte y `assessment/e6_html.py` verifica su coherencia. |
 | React, TypeScript y Vite | Vite sirve la aplicación en loopback. El selector de archivos entrega el texto a `importE6`, el adaptador valida la fotografía y las vistas consumen el contrato. Exportar desde Historial recupera la fotografía completa. |
 | Datos locales | Las fotografías abiertas y sus cuentas están en memoria durante la sesión. El navegador guarda preferencias de orden visual. El laboratorio visual se activa exclusivamente mediante el modo de compilación Vite `visual`; la compilación predeterminada utiliza la API local. |

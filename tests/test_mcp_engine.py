@@ -11,12 +11,12 @@ from strands.tools.mcp import MCPAgentTool
 import json
 from unittest import TestCase
 
-from recommendations import mcp_engine
-from recommendations.evidence_adapter import adapt_e6_report
-from recommendations.evidence_adapter import FindingMetadata
-from recommendations.execution import ExecutionSettings
-from recommendations.inference import DiagnosticProvenance, InferenceConfig, OperationError
-from recommendations.mcp_engine import (
+from backend.recommendations import mcp_engine
+from backend.recommendations.evidence_adapter import adapt_e6_report
+from backend.recommendations.evidence_adapter import FindingMetadata
+from backend.recommendations.execution import ExecutionSettings
+from backend.recommendations.inference import DiagnosticProvenance, InferenceConfig, OperationError
+from backend.recommendations.mcp_engine import (
     ENGINE_VERSION,
     PROMPT_VERSION,
     SYSTEM_PROMPT,
@@ -24,9 +24,9 @@ from recommendations.mcp_engine import (
     run_mcp_recommendations as run_mcp_engine,
     validate_output,
 )
-from recommendations.measurement_guides import GUIDANCE
-from recommendations.mcp_input import RecommendationInput
-from recommendations.mcp_e6_adapter import prepare_e6_input, run_mcp_recommendations
+from backend.recommendations.measurement_guides import GUIDANCE
+from backend.recommendations.mcp_input import RecommendationInput
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input, run_mcp_recommendations
 from test_e6_evidence import fixture_scan
 
 
@@ -992,7 +992,7 @@ class MCPRecommendationEngineTests(TestCase):
         self.assertEqual(blocked["error"]["code"], "SensitiveDataLeakBlocked")
 
     def test_mcp_query_blocks_lowercase_refs_case_variant_prefixes_and_unix_paths(self):
-        from recommendations.evidence_adapter import SensitiveLeakError, assert_safe_mcp_query
+        from backend.recommendations.evidence_adapter import SensitiveLeakError, assert_safe_mcp_query
 
         report = deepcopy(self.report)
         report["resources"][0].setdefault("attributes", {})["objectPrefixes"] = ["Clients/AcmeSecretPrefix/"]
@@ -1025,7 +1025,7 @@ class MCPRecommendationEngineTests(TestCase):
         self.assertEqual(mcp.search_calls, [])
 
     def test_mcp_query_allows_legitimate_docs_terms_with_short_resource_names(self):
-        from recommendations.evidence_adapter import SensitiveLeakError, assert_safe_mcp_query
+        from backend.recommendations.evidence_adapter import SensitiveLeakError, assert_safe_mcp_query
 
         report = deepcopy(self.report)
         short_names = ("data", "keys", "access", "meta")

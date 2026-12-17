@@ -4,8 +4,8 @@ import json
 from copy import deepcopy
 from unittest import TestCase
 
-from recommendations.evidence_synthesis import validate_synthesis_text
-from recommendations.evidence_verification import (
+from backend.recommendations.evidence_synthesis import validate_synthesis_text
+from backend.recommendations.evidence_verification import (
     VERDICT_SCHEMA, validate_verdict, verification_payload, verify_recommendations,
 )
 from test_evidence_synthesis import PASSAGE_ID, PASSAGE_TEXT, SOURCE_ID, _recommendation, _response, _run

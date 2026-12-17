@@ -12,14 +12,14 @@ from unittest.mock import patch
 from botocore.exceptions import ClientError
 from strands.models.bedrock import BedrockModel
 
-from integration_schemas import RecommendationRun
-from recommendation_history import render_recommendation_history
-from recommendations.execution import TECHNICAL, ExecutionSettings
-from recommendations.inference import DiagnosticProvenance, InferenceConfig
-from recommendations.mcp_e6_adapter import run_mcp_recommendations
-from recommendations.mcp_output import OUTPUT_SCHEMA
-from recommendations.mcp_engine import Run
-from recommendations.knowledge import Knowledge
+from backend.api.integration_schemas import RecommendationRun
+from backend.reporting.recommendation_history import render_recommendation_history
+from backend.recommendations.execution import TECHNICAL, ExecutionSettings
+from backend.recommendations.inference import DiagnosticProvenance, InferenceConfig
+from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations
+from backend.recommendations.mcp_output import OUTPUT_SCHEMA
+from backend.recommendations.mcp_engine import Run
+from backend.recommendations.knowledge import Knowledge
 from scenarios import load_v2_scenarios
 from test_e6_evidence import fixture_scan
 from test_mcp_engine import SOURCE_ID, _MCP, _Runtime, _Session, _empty_result, _response, _tool
@@ -286,7 +286,7 @@ class StrandsRecommendationsTests(TestCase):
 
     def test_external_tracer_stops_before_dispatch(self):
         runtime = _Runtime([final()])
-        with patch("recommendations.mcp_engine.trace.get_tracer_provider", return_value=object()):
+        with patch('backend.recommendations.mcp_engine.trace.get_tracer_provider', return_value=object()):
             result = self.invoke(runtime)
         self.assertEqual(result["error"]["code"], "ExternalTracingEnabled")
         self.assertFalse(runtime.requests)

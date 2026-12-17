@@ -20,19 +20,19 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import main
-from assessment.e6 import run as run_e6
-from assessment.e6_catalog import CATALOG
-from assessment.e6_html import validate as validate_e6
-from assessment.engine import scan_scope
-from review import Review
-from topology import resolve_topology, select_bases
+import backend.main as main
+from backend.assessment.e6 import run as run_e6
+from backend.assessment.e6_catalog import CATALOG
+from backend.assessment.e6_html import validate as validate_e6
+from backend.assessment.engine import scan_scope
+from backend.discovery.review import Review
+from backend.discovery.topology import resolve_topology, select_bases
 from scripts.v2_int_01.evidence_security import answer_security, managed_key_arn, source_key_arn
-import assessment.aws_reader as aws_reader
-import assessment.e6_model as e6_model
-import inventory
-import topology as topology_module
-import assessment.aws_projection as aws_projection
+import backend.assessment.aws_reader as aws_reader
+import backend.assessment.e6_model as e6_model
+import backend.discovery.inventory as inventory
+import backend.discovery.topology as topology_module
+import backend.assessment.aws_projection as aws_projection
 
 
 ACCOUNT = "867530914276"

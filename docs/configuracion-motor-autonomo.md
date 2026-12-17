@@ -130,7 +130,7 @@ las mismas hipótesis. Las tarifas de Haiku cambian con el tamaño del
 contexto. La caché, las respuestas extendidas y las correcciones cambian
 el consumo observado. La calidad, la latencia y el costo reales quedan
 pendientes de la ejecución manual.
-[Catálogo usado por el cálculo](../recommendations/artifacts/bedrock_pricing_v1.0.json) ·
+[Catálogo usado por el cálculo](../backend/recommendations/artifacts/bedrock_pricing_v1.0.json) ·
 [Tarifas de Amazon Bedrock](https://aws.amazon.com/bedrock/pricing/).
 
 [Verificación de la versión consolidada](verificacion-consolidacion.md).

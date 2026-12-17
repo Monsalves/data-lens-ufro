@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 from urllib.parse import quote
 
-from integration_api import Workflow
-from integration_schemas import ImportScanRequest
-from integration_storage import MongoStore
+from backend.api.integration_api import Workflow
+from backend.api.integration_schemas import ImportScanRequest
+from backend.storage.integration_storage import MongoStore
 from scripts.v2_int_01.freeze import FIXTURES, TITLE
 
 

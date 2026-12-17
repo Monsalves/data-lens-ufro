@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 from unittest import TestCase
 
-from assessment.e6_documents import classify_objects, eligibility_summary
+from backend.assessment.e6_documents import classify_objects, eligibility_summary
 
 
 BUCKET = {"bucket_arn": "arn:aws:s3:::fixture-bucket", "exclusions": ["private/"]}

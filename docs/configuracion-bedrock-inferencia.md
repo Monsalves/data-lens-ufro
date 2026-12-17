@@ -1,6 +1,6 @@
 # Configuración de inferencia con Amazon Bedrock y preflight
 
-Este documento detalla los controles de separación de identidades, permisos mínimos IAM, variables de entorno y comandos locales para operar [`recommendations/inference.py`](../recommendations/inference.py) y [`recommendations/cli.py`](../recommendations/cli.py).
+Este documento detalla los controles de separación de identidades, permisos mínimos IAM, variables de entorno y comandos locales para operar [`recommendations/inference.py`](../backend/recommendations/inference.py) y [`recommendations/cli.py`](../backend/recommendations/cli.py).
 
 ---
 
@@ -8,19 +8,19 @@ Este documento detalla los controles de separación de identidades, permisos mí
 
 El diseño impide de forma estricta mezclar la sesión de diagnóstico de solo lectura con la sesión que invoca Amazon Bedrock:
 
-1. **`DataLensReadOnlyRole` nunca invoca Bedrock**: [`is_diagnostic_readonly_role`](../recommendations/inference.py#L237-L250) rechaza cualquier ARN cuyo principal canónico corresponda al rol `DataLensReadOnlyRole` o `assumed-role/DataLensReadOnlyRole` con error `403 InferenceDiagnosticRoleForbidden`.
+1. **`DataLensReadOnlyRole` nunca invoca Bedrock**: [`is_diagnostic_readonly_role`](../backend/recommendations/inference.py#L237-L250) rechaza cualquier ARN cuyo principal canónico corresponda al rol `DataLensReadOnlyRole` o `assumed-role/DataLensReadOnlyRole` con error `403 InferenceDiagnosticRoleForbidden`.
 2. **Prohibición de fallback a credenciales de diagnóstico**: Si la configuración de inferencia está incompleta (`InferenceConfig.from_env() is None`) o la identidad STS de inferencia no puede verificarse, el sistema responde `503 RecommendationsDisabled` o `503 InferenceIdentityUnavailable` sin reutilizar la sesión del diagnóstico.
-3. **Comparación por principal canónico**: [`canonical_principal`](../recommendations/inference.py#L214-L234) normaliza `arn:aws:sts::<cuenta>:assumed-role/<rol>/<nombre_sesion>` a `arn:aws:sts::<cuenta>:assumed-role/<rol>`. **Dos sesiones STS del mismo rol se consideran la misma identidad**, independientemente del nombre de sesión.
-4. **Regla entre cuenta evaluada y cuenta de inferencia** ([`validate_inference_identity`](../recommendations/inference.py)):
+3. **Comparación por principal canónico**: [`canonical_principal`](../backend/recommendations/inference.py#L214-L234) normaliza `arn:aws:sts::<cuenta>:assumed-role/<rol>/<nombre_sesion>` a `arn:aws:sts::<cuenta>:assumed-role/<rol>`. **Dos sesiones STS del mismo rol se consideran la misma identidad**, independientemente del nombre de sesión.
+4. **Regla entre cuenta evaluada y cuenta de inferencia** ([`validate_inference_identity`](../backend/recommendations/inference.py)):
    - Por defecto (`DATA_LENS_BEDROCK_ALLOW_SAME_ACCOUNT_LOCAL=false`), si la cuenta de inferencia coincide con `evaluated_account`, la invocación se rechaza con `409 InferenceAccountConflict`.
    - Solo para pruebas locales explícitas (`DATA_LENS_BEDROCK_ALLOW_SAME_ACCOUNT_LOCAL=true`), se admite la misma cuenta **únicamente** si se conoce `diagnostic_identity_arn` y su principal canónico es distinto al de inferencia; en caso contrario, se rechaza con `409 InferenceIdentityConflict`.
-5. **Procedencia verificable del diagnóstico (R10)** ([`validate_diagnostic_provenance`](../recommendations/inference.py)):
+5. **Procedencia verificable del diagnóstico (R10)** ([`validate_diagnostic_provenance`](../backend/recommendations/inference.py)):
    - `DiagnosticProvenance` distingue tres categorías (`provenance_category`): `verified` (`live_connection`, `stored_scan`, `synthetic_scenario`), `operator_declared` (`operator_declared`, `verified_test_config`) y `historical_unverified` (`unverified_historical`).
    - Los JSON E6 sanitizados con identificadores seudonimizados (`000000000001`, `900000000001`, etc.) **nunca** se utilizan como ID de cuenta AWS real para autorizar la separación de cuentas y devuelven `409 DiagnosticProvenanceUnverified`, exigiendo usar un diagnóstico almacenado en MongoDB, un escenario sintético o una declaración de operador (`--evaluated-account` / `--provenance-source operator_declared` / `verified_test_config=True` en Laboratorio).
    - Cualquier inconsistencia entre `diagnostic_identity_arn` y `evaluated_account`, ARN malformado o intento de sustituir la cuenta de un `stored_scan` se rechaza con `409/422 DiagnosticProvenanceInconsistent`.
 6. **Autenticación SigV4, reintentos SDK y compatibilidad de parámetros Converse (R15)**:
-   - [`_inference_client_config`](../recommendations/inference.py) fija `signature_version="v4"`, `auth_scheme_preference="sigv4"` y `retries={"mode": "standard", "total_max_attempts": 1}` para asegurar que la sesión STS verificada sea siempre la identidad llamadora y evitar reintentos ocultos en botocore fuera del control presupuestado de [`engine.py`](../recommendations/engine.py).
-   - [`describe_model_capabilities`](../recommendations/inference.py) valida la compatibilidad de `effort` y `textFormat` (`json_schema`): si se solicita `effort` en un modelo no compatible (por ejemplo `amazon.nova-lite-v1:0` o `anthropic.claude-3-5-haiku-20241022-v1:0`), la invocación se rechaza antes de llamar a AWS con `422 IncompatibleInferenceParameter`. En modelos compatibles, si `effort` está activo, `temperature` se omite automáticamente de `inferenceConfig`.
+   - [`_inference_client_config`](../backend/recommendations/inference.py) fija `signature_version="v4"`, `auth_scheme_preference="sigv4"` y `retries={"mode": "standard", "total_max_attempts": 1}` para asegurar que la sesión STS verificada sea siempre la identidad llamadora y evitar reintentos ocultos en botocore fuera del control presupuestado de [`engine.py`](../backend/recommendations/engine.py).
+   - [`describe_model_capabilities`](../backend/recommendations/inference.py) valida la compatibilidad de `effort` y `textFormat` (`json_schema`): si se solicita `effort` en un modelo no compatible (por ejemplo `amazon.nova-lite-v1:0` o `anthropic.claude-3-5-haiku-20241022-v1:0`), la invocación se rechaza antes de llamar a AWS con `422 IncompatibleInferenceParameter`. En modelos compatibles, si `effort` está activo, `temperature` se omite automáticamente de `inferenceConfig`.
 
 ---
 
@@ -28,11 +28,11 @@ El diseño impide de forma estricta mezclar la sesión de diagnóstico de solo l
 
 La identidad de inferencia (rol o usuario dedicado, separado de `DataLensReadOnlyRole`) debe contar únicamente con permisos de verificación STS, consulta de disponibilidad para `--preflight` e invocación de modelo/perfil autorizado. **No debe tener permisos de lectura sobre S3, KMS, IAM, CloudTrail, Macie, GuardDuty, AWS Backup, OpenSearch Serverless, S3 Vectors ni Knowledge Bases de la cuenta evaluada.**
 
-Acciones requeridas por [`recommendations/inference.py`](../recommendations/inference.py):
+Acciones requeridas por [`recommendations/inference.py`](../backend/recommendations/inference.py):
 
-- `sts:GetCallerIdentity` — verificación de cuenta y ARN canónico en [`_connect_inference_raw`](../recommendations/inference.py).
-- `bedrock:InvokeModel` — invocación `bedrock-runtime:Converse` en [`invoke_converse`](../recommendations/inference.py).
-- `bedrock:GetFoundationModel` y/o `bedrock:GetInferenceProfile` — verificación de disponibilidad en [`check_model_availability`](../recommendations/inference.py) según si `DATA_LENS_BEDROCK_MODEL_ID` es un modelo fundacional o un perfil de inferencia (`us.`, `eu.`, `global.`, o ARN `inference-profile/`).
+- `sts:GetCallerIdentity` — verificación de cuenta y ARN canónico en [`_connect_inference_raw`](../backend/recommendations/inference.py).
+- `bedrock:InvokeModel` — invocación `bedrock-runtime:Converse` en [`invoke_converse`](../backend/recommendations/inference.py).
+- `bedrock:GetFoundationModel` y/o `bedrock:GetInferenceProfile` — verificación de disponibilidad en [`check_model_availability`](../backend/recommendations/inference.py) según si `DATA_LENS_BEDROCK_MODEL_ID` es un modelo fundacional o un perfil de inferencia (`us.`, `eu.`, `global.`, o ARN `inference-profile/`).
 
 Ejemplo de política IAM mínima (ajustar `<REGION>`, `<INFERENCE_ACCOUNT_ID>` y los recursos autorizados):
 
@@ -74,7 +74,7 @@ Ejemplo de política IAM mínima (ajustar `<REGION>`, `<INFERENCE_ACCOUNT_ID>` y
 
 ## 3. Variables de entorno y ejemplos de configuración local
 
-Variables leídas por [`InferenceConfig.from_env`](../recommendations/inference.py) y [`integration_api.py`](../integration_api.py):
+Variables leídas por [`InferenceConfig.from_env`](../backend/recommendations/inference.py) y [`backend/api/integration_api.py`](../backend/api/integration_api.py):
 
 | Variable | Obligatoria | Valores válidos / rango | Descripción |
 | --- | --- | --- | --- |
@@ -166,7 +166,7 @@ En desarrollo local sobre loopback (`127.0.0.1`), `DATA_LENS_LOCAL_LAB=1 bash se
 
 ### Notas de gobernanza y selección de modelo (ADR-005)
 
-Conforme a [`data_lens_prompt_v1.0.json`](../recommendations/artifacts/data_lens_prompt_v1.0.json#L13-L19) y ADR-005:
+Conforme a [`data_lens_prompt_v1.0.json`](../backend/recommendations/artifacts/data_lens_prompt_v1.0.json#L13-L19) y ADR-005:
 
 - **Modelo principal:** Claude Sonnet 5.5 (configuración inicial prevista con `effort: "high"` sobre `Bedrock Converse`).
 - **Modelo de respaldo:** GPT-6.1 Terra, autorizado y aceptado explícitamente por separado. **Nunca existe fallback automático** entre modelos en tiempo de ejecución.

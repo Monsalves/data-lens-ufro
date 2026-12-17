@@ -10,14 +10,14 @@ from botocore.exceptions import ClientError
 from botocore.stub import Stubber
 from httpx import ASGITransport, AsyncClient
 
-import main
-from assessment.aws_reader import OPERATIONS as READER_OPERATIONS, OPT_IN as READER_OPT_IN, Reader
-from assessment.e6_catalog import CATALOG, ENRICHMENTS, PILLARS
-from candidates import candidate_report
-from diagnostic_aws import DiagnosticOperationError, DiagnosticScopeError, DiagnosticSession, OPERATION_ACTIONS, OPERATIONS
-from integration_api import create_app
-from integration_storage import MemoryStore
-from relations import CLASSIC, CORE, RelationshipReader, relationship_report, segment
+import backend.main as main
+from backend.assessment.aws_reader import OPERATIONS as READER_OPERATIONS, OPT_IN as READER_OPT_IN, Reader
+from backend.assessment.e6_catalog import CATALOG, ENRICHMENTS, PILLARS
+from backend.discovery.candidates import candidate_report
+from backend.diagnostics.diagnostic_aws import DiagnosticOperationError, DiagnosticScopeError, DiagnosticSession, OPERATION_ACTIONS, OPERATIONS
+from backend.api.integration_api import create_app
+from backend.storage.integration_storage import MemoryStore
+from backend.discovery.relations import CLASSIC, CORE, RelationshipReader, relationship_report, segment
 from test_candidates import Aws, FUNCTION, GATEWAY, GATEWAY_ARN, KB1, KB2, LAMBDA_PRINCIPAL, POLICY, CORE_PRINCIPAL, kb_arn, snapshot as candidate_snapshot, statement
 from test_e6_evidence import fixture_scan, measurement
 from test_inventory import offline_session

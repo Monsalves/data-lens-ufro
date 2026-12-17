@@ -11,13 +11,13 @@ from unittest.mock import patch
 import httpx
 from botocore.hooks import HierarchicalEmitter
 
-import main
-from integration_api import create_app
-from integration_security import CognitoAccessTokens
-from production_inference import MANAGED_CONNECTION_ID, ManagedInference
-from recommendations.execution import DEFAULT_VERIFIER_MODEL_ID
-from recommendations.inference import OperationError, _connect_and_validate, _inference_client_config
-from recommendations.mcp_engine import run_mcp_recommendations
+import backend.main as main
+from backend.api.integration_api import create_app
+from backend.security.integration_security import CognitoAccessTokens
+from backend.recommendations.production_inference import MANAGED_CONNECTION_ID, ManagedInference
+from backend.recommendations.execution import DEFAULT_VERIFIER_MODEL_ID
+from backend.recommendations.inference import OperationError, _connect_and_validate, _inference_client_config
+from backend.recommendations.mcp_engine import run_mcp_recommendations
 from test_assessment import ACCOUNT
 from test_integration_api import KB1, REGION, SyntheticSession, TERMINAL
 from test_mcp_engine import _MCP
@@ -99,7 +99,7 @@ class ProductionInferenceApiTests(IsolatedAsyncioTestCase):
         self.managed = ManagedInference.from_environment(ENV)
         self.store = MongoDouble()
         self.scan = self.save_report()
-        sdk_patch = patch("recommendations.inference.boto3.Session", side_effect=lambda **_: self.sdk)
+        sdk_patch = patch('backend.recommendations.inference.boto3.Session', side_effect=lambda **_: self.sdk)
         token_patch = patch.object(CognitoAccessTokens, "subject", return_value="alice")
         for patcher in (sdk_patch, token_patch):
             patcher.start()
@@ -196,7 +196,7 @@ class ProductionInferenceApiTests(IsolatedAsyncioTestCase):
         self.sdk.caller_arn = f"{CALLER}/renewed"
         response = json.dumps({"recommendations": [], "limitations": [], "no_recommendations_reason": "Sin hallazgos"})
         self.sdk.outputs.append(response)
-        with patch("recommendations.mcp_e6_adapter.run_engine", side_effect=lambda *args, **kwargs:
+        with patch('backend.recommendations.mcp_e6_adapter.run_engine', side_effect=lambda *args, **kwargs:
                    run_mcp_recommendations(*args, **kwargs, mcp_client_factory=_MCP)):
             result = await self.request("POST", self.scan + "/recommendations", body={"confirm": True})
             self.assertEqual(result["status"], "completed_empty", result.get("error"))

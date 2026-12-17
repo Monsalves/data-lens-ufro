@@ -16,13 +16,13 @@ from botocore.exceptions import ClientError
 from botocore.session import Session
 from botocore.validate import validate_parameters
 
-import main
-from assessment.e6 import run, select
-from assessment.e6_catalog import CATALOG
-from assessment.e6_html import render, validate
-from assessment.engine import scan_scope
-from review import Review
-from topology import MANAGED_CONNECTOR
+import backend.main as main
+from backend.assessment.e6 import run, select
+from backend.assessment.e6_catalog import CATALOG
+from backend.assessment.e6_html import render, validate
+from backend.assessment.engine import scan_scope
+from backend.discovery.review import Review
+from backend.discovery.topology import MANAGED_CONNECTOR
 from test_assessment import ACCOUNT, BUCKET, BUCKET_ARN, CONNECTION, KB1, KB_ARN, REGION, ROLE, SOURCE, FixtureSession, e5_report
 
 VECTOR_BUCKET = f"arn:aws:s3vectors:{REGION}:{ACCOUNT}:bucket/fixture-vector"
@@ -584,7 +584,7 @@ class EvidenceTests(TestCase):
         report, _ = fixture_scan()
         for event in report["evidence"]:
             self.assertNotIn("DO_NOT_EXPORT", json.dumps(event))
-        from assessment.e6_model import safe
+        from backend.assessment.e6_model import safe
         self.assertEqual(safe({"AWS_SESSION_TOKEN": "temporary-secret", "description": "password=p&x"}), {
             "AWS_SESSION_TOKEN": "[omitido]", "description": "[omitido]",
         })
@@ -619,7 +619,7 @@ class EvidenceTests(TestCase):
         self.assertTrue(all("vectorBucketArn" in args and "vectorBucketName" not in args for args in policy_calls))
         self.assertEqual({args["vectorBucketArn"] for args in policy_calls}, {VECTOR_BUCKET})
 
-        from diagnostic_aws import DiagnosticSession
+        from backend.diagnostics.diagnostic_aws import DiagnosticSession
         snapshot = vector_scope("S3_VECTORS")
         foreign_bucket = f"arn:aws:s3vectors:{REGION}:999999999999:bucket/foreign-vector"
         diag = DiagnosticSession(EvidenceSession("S3_VECTORS"), ACCOUNT)

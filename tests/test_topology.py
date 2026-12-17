@@ -10,10 +10,10 @@ from unittest.mock import patch
 
 from botocore.stub import Stubber
 
-import main
-from review import Review
+import backend.main as main
+from backend.discovery.review import Review
 from test_inventory import offline_session
-from topology import resolve_topology, select_bases
+from backend.discovery.topology import resolve_topology, select_bases
 
 ACCOUNT = "123456789012"
 REGION = "us-east-1"

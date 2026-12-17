@@ -1,4 +1,4 @@
-import defaults from '../../recommendations/artifacts/autonomous_defaults.json' with {type:'json'};
+import defaults from '../../backend/recommendations/artifacts/autonomous_defaults.json' with {type:'json'};
 import type {ExecutionSettings,InferenceConnection,LabDiscoverModelsResult,ModelCapabilities,RecommendationOptions} from './services.ts';
 import {isProductionDeployment} from './runtimeConfig.ts';
 

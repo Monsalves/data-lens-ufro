@@ -6,13 +6,13 @@ from threading import Event
 from unittest import TestCase
 from unittest.mock import patch
 
-from integration_storage import StorageError, _recommendation_run
-from recommendations.diagnostic_evidence import DiagnosticEvidence, compact_diagnostic
-from recommendations.evidence_first import EvidenceFirstRun
-from recommendations.execution import ExecutionSettings
-from recommendations.inference import InferenceConfig, OperationError
-from recommendations.mcp_e6_adapter import prepare_e6_input
-from recommendations.mcp_grounding import Grounding
+from backend.storage.integration_storage import StorageError, _recommendation_run
+from backend.recommendations.diagnostic_evidence import DiagnosticEvidence, compact_diagnostic
+from backend.recommendations.evidence_first import EvidenceFirstRun
+from backend.recommendations.execution import ExecutionSettings
+from backend.recommendations.inference import InferenceConfig, OperationError
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input
+from backend.recommendations.mcp_grounding import Grounding
 from scripts.v2_int_01.freeze import FIXTURES
 from test_mcp_engine import SOURCE_ID, SOURCE_URL, _MCP, _Runtime, _Session, _response, _tool
 from test_strands_grounded import _case_refs
@@ -111,7 +111,7 @@ class EvidenceScenarioRuntime(_Runtime):
 
 class EvidenceLedgerTests(TestCase):
     def test_local_lab_seed_loads_the_frozen_case_idempotently(self):
-        from integration_storage import MemoryStore
+        from backend.storage.integration_storage import MemoryStore
         from scripts.evidence_first.seed_lab import seed
 
         store = MemoryStore()
@@ -286,7 +286,7 @@ class EvidenceLedgerTests(TestCase):
         self.assertEqual(result["research_needs"], ["F-002"])
 
     def test_clean_synthesis_receives_the_original_passage_and_reuses_grounding(self):
-        from recommendations.evidence_synthesis import synthesize
+        from backend.recommendations.evidence_synthesis import synthesize
 
         runtime = _Runtime([])
         run = self.direct_run(runtime)
@@ -352,8 +352,8 @@ class EvidenceLedgerTests(TestCase):
         self.assertEqual(run.result["items"], [])
 
     def test_optional_document_selector_is_executed_between_research_and_synthesis(self):
-        from recommendations.inference import DiagnosticProvenance
-        from recommendations.mcp_e6_adapter import run_mcp_recommendations
+        from backend.recommendations.inference import DiagnosticProvenance
+        from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations
 
         report = json.loads((FIXTURES / "e6-report.json").read_text())
         case = prepare_e6_input(report, origin="sanitized_import", orientation="evidence_first")
@@ -378,7 +378,7 @@ class EvidenceLedgerTests(TestCase):
 
     def test_document_options_are_validated_only_for_the_evidence_orientation(self):
         from pydantic import ValidationError
-        from integration_schemas import RecommendationRequest
+        from backend.api.integration_schemas import RecommendationRequest
 
         config = {"confirm": True, "orientation": "evidence_first", "documentation_mcp": "both",
                   "document_selector_enabled": True, "document_selector_model_id": "us.amazon.nova-lite-v1:0"}

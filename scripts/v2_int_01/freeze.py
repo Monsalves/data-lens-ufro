@@ -4,11 +4,11 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from integration_api import Workflow
-from integration_schemas import ImportScanRequest, ScanSnapshot
-from integration_storage import MemoryStore
-from recommendations.mcp_context import payload_text
-from recommendations.mcp_e6_adapter import prepare_e6_input
+from backend.api.integration_api import Workflow
+from backend.api.integration_schemas import ImportScanRequest, ScanSnapshot
+from backend.storage.integration_storage import MemoryStore
+from backend.recommendations.mcp_context import payload_text
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input
 from scripts.v2_int_01.generator import build_scenario
 
 

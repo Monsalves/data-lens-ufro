@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from assessment.e6_catalog import CATALOG
-from assessment.e6_model import MEASURED, NA, PARTIAL, UNKNOWN
+from backend.assessment.e6_catalog import CATALOG
+from backend.assessment.e6_model import MEASURED, NA, PARTIAL, UNKNOWN
 from scripts.v2_int_01.generator import SyntheticAwsSession, build_scenario
 
 

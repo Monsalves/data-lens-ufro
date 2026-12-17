@@ -14,7 +14,7 @@ import boto3
 from botocore.exceptions import EndpointConnectionError, UnauthorizedSSOTokenError
 from botocore.stub import Stubber
 
-from main import main, ConfigError, Settings, load_settings, connect, create_session
+from backend.main import main, ConfigError, Settings, load_settings, connect, create_session
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTITY = {"Account": "123456789012", "Arn": "arn:aws:iam::123456789012:user/test", "UserId": "test-user"}
@@ -78,7 +78,7 @@ class E0Tests(unittest.TestCase):
         self.envfile.write_text("AWS_ACCESS_KEY_ID=IGNORED_TEST_KEY\n")
         settings = self.settings()
         self.assertEqual(settings.profile, "default")
-        with patch("main.dotenv_values", side_effect=AssertionError("Private file was read")):
+        with patch('backend.main.dotenv_values', side_effect=AssertionError("Private file was read")):
             session = create_session(settings)
         self.assertIsNone(session.region_name)
         self.assertNotIn("AWS_PROFILE", os.environ)
@@ -101,7 +101,7 @@ class E0Tests(unittest.TestCase):
         self.assertEqual(self.cli()[1]["error"]["code"], "EnvFileNotFound")
 
     def test_bad_region_format_before_session_or_network(self):
-        with patch("main.boto3.Session") as factory:
+        with patch('backend.main.boto3.Session') as factory:
             code, result = self.cli("--region", SECRET)
             self.assertEqual(code, 2)
             self.assertEqual(result["error"]["code"], "InvalidRegion")
@@ -110,14 +110,14 @@ class E0Tests(unittest.TestCase):
 
     def test_missing_region_does_not_create_a_client(self):
         session = boto3.Session()
-        with patch("main.boto3.Session", return_value=session), patch.object(session, "client") as client:
+        with patch('backend.main.boto3.Session', return_value=session), patch.object(session, "client") as client:
             result = connect(Settings())
         self.assertEqual(result["error"]["code"], "MissingRegion")
         client.assert_not_called()
 
     def test_unknown_sdk_region_does_not_create_a_client(self):
         session = self.session("us-fake-1")
-        with patch("main.boto3.Session", return_value=session), patch.object(session, "client") as client:
+        with patch('backend.main.boto3.Session', return_value=session), patch.object(session, "client") as client:
             result = connect(Settings(region="us-fake-1"))
         self.assertEqual(result["error"]["code"], "UnsupportedRegion")
         client.assert_not_called()
@@ -127,7 +127,7 @@ class E0Tests(unittest.TestCase):
         client = session.client("sts")
         with Stubber(client) as stub:
             stub.add_response("get_caller_identity", {**IDENTITY, "ResponseMetadata": {"HTTPStatusCode": 200, "RequestId": "test-request"}}, {})
-            with patch("main.boto3.Session", return_value=session), patch.object(session, "client", return_value=client) as make_client:
+            with patch('backend.main.boto3.Session', return_value=session), patch.object(session, "client", return_value=client) as make_client:
                 code, result = self.cli("--region", "us-east-1")
             stub.assert_no_pending_responses()
         self.assertEqual(code, 0)
@@ -153,7 +153,7 @@ class E0Tests(unittest.TestCase):
                 with Stubber(client) as stub:
                     stub.add_client_error("get_caller_identity", service_error_code=aws_code,
                                           service_message=SECRET, http_status_code=403, expected_params={})
-                    with patch("main.boto3.Session", return_value=session), patch.object(session, "client", return_value=client):
+                    with patch('backend.main.boto3.Session', return_value=session), patch.object(session, "client", return_value=client):
                         code, result = self.cli("--region", "us-east-1")
                     stub.assert_no_pending_responses()
                 self.assertEqual(code, 1)
@@ -165,7 +165,7 @@ class E0Tests(unittest.TestCase):
         for exc, category in ((EndpointConnectionError(endpoint_url=SECRET), "network"),
                               (UnauthorizedSSOTokenError(), "credentials")):
             session = self.session()
-            with patch("main.boto3.Session", return_value=session), patch.object(session, "client", side_effect=exc):
+            with patch('backend.main.boto3.Session', return_value=session), patch.object(session, "client", side_effect=exc):
                 code, result = self.cli("--region", "us-east-1")
             self.assertEqual(code, 1)
             self.assertEqual(result["error"]["category"], category)
@@ -190,7 +190,7 @@ class E0Tests(unittest.TestCase):
         client = session.client("sts")
         with Stubber(client) as stub:
             stub.add_response("get_caller_identity", IDENTITY, {})
-            with patch("main.boto3.Session", return_value=session) as factory, patch.object(session, "client", return_value=client):
+            with patch('backend.main.boto3.Session', return_value=session) as factory, patch.object(session, "client", return_value=client):
                 result = connect(Settings(profile="e0-test"))
             factory.assert_called_once()
             self.assertEqual(factory.call_args.kwargs["profile_name"], "e0-test")
@@ -211,7 +211,7 @@ class E0Tests(unittest.TestCase):
             client = session.client("sts")
             with Stubber(client) as stub:
                 stub.add_response("get_caller_identity", IDENTITY, {})
-                with patch("main.create_session", return_value=session), patch.object(session, "client", return_value=client):
+                with patch('backend.main.create_session', return_value=session), patch.object(session, "client", return_value=client):
                     code, result = self.cli("--credential-source", "env", "--region", "us-east-1")
             self.assertEqual(code, 0)
             self.assertEqual(result["status"], "connected")
@@ -220,7 +220,7 @@ class E0Tests(unittest.TestCase):
     def test_partial_env_never_falls_back_to_saved_profile(self):
         for content in ("", "AWS_ACCESS_KEY_ID=ONLY_KEY\n", f"AWS_ACCESS_KEY_ID=TEST\nAWS_SECRET_ACCESS_KEY={SECRET}\n"):
             self.envfile.write_text(content)
-            with patch("main.boto3.Session") as factory:
+            with patch('backend.main.boto3.Session') as factory:
                 with self.assertRaises(ConfigError) as error:
                     create_session(self.settings(credential_source="env"))
                 self.assertEqual(error.exception.code, "IncompleteTemporaryCredentials")
@@ -257,13 +257,13 @@ class E0Tests(unittest.TestCase):
     def test_endpoints_are_regional_and_ignore_environment_override(self):
         with patch.dict(os.environ, {"AWS_ENDPOINT_URL_STS": "http://127.0.0.1:9"}):
             session = self.session("eu-west-1")
-            from main import CLIENT_CONFIG
+            from backend.main import CLIENT_CONFIG
             client = session.client("sts", region_name="eu-west-1", config=CLIENT_CONFIG)
             self.assertEqual(client.meta.endpoint_url, "https://sts.eu-west-1.amazonaws.com")
 
     def test_terminal_runs_outside_project_without_fastapi(self):
         env = {**self.clean_env, "PATH": os.defpath}
-        result = subprocess.run([sys.executable, str(ROOT / "main.py"), "connect", "--env-file", str(self.envfile), "--config", str(self.config),
+        result = subprocess.run([sys.executable, str(ROOT / 'backend/main.py'), "connect", "--env-file", str(self.envfile), "--config", str(self.config),
                                  "--region", "us-east-1"], cwd=self.root, env=env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(json.loads(result.stdout)["error"]["code"], "NoCredentialsError")

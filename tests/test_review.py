@@ -7,8 +7,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-import main
-from review import Review, ReviewError, apply_batch
+import backend.main as main
+from backend.discovery.review import Review, ReviewError, apply_batch
 
 
 def snapshot():

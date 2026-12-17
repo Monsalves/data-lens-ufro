@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from pydantic import ValidationError
 
-from recommendations.execution import DEFAULTS, TECHNICAL, ExecutionSettings
+from backend.recommendations.execution import DEFAULTS, TECHNICAL, ExecutionSettings
 
 
 class ExecutionSettingsTests(TestCase):
@@ -81,7 +81,7 @@ class ExecutionSettingsTests(TestCase):
             "inference_timeout_seconds": 45,
             "source_url": "https://provider.example/models/fixture",
         }
-        with patch("recommendations.execution.public_model_limits", return_value=provider):
+        with patch('backend.recommendations.execution.public_model_limits', return_value=provider):
             default = ExecutionSettings().effective("fixture.model")
             self.assertEqual(default["provider"], provider)
             self.assertEqual(default["effective_max_output_tokens"], 2_048)

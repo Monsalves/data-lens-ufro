@@ -14,9 +14,9 @@ _TESTS_DIR = str(Path(__file__).resolve().parent)
 if _TESTS_DIR not in sys.path:
     sys.path.insert(0, _TESTS_DIR)
 
-from assessment.e6_catalog import CATALOG
-from assessment.e6_html import validate
-from assessment.e6_sanitize import (
+from backend.assessment.e6_catalog import CATALOG
+from backend.assessment.e6_html import validate
+from backend.assessment.e6_sanitize import (
     AUDIT_BY_TYPE_KEYS,
     SANITIZER_VERSION,
     WITHHELD,
@@ -24,7 +24,7 @@ from assessment.e6_sanitize import (
     sanitize_report,
     sanitize_report_with_audit,
 )
-from recommendations.evidence_adapter import (
+from backend.recommendations.evidence_adapter import (
     EVIDENCE_ADAPTER_VERSION,
     SensitiveLeakError,
     adapt_e6_report,

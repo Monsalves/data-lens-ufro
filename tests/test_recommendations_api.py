@@ -11,10 +11,10 @@ from unittest.mock import patch
 from botocore.exceptions import ClientError
 from httpx import ASGITransport, AsyncClient
 
-import main
-import integration_api
-from integration_api import create_app
-from integration_storage import MemoryStore
+import backend.main as main
+import backend.api.integration_api as integration_api
+from backend.api.integration_api import create_app
+from backend.storage.integration_storage import MemoryStore
 from test_assessment import ACCOUNT, REGION
 from test_e6_evidence import fixture_scan
 from test_integration_api import ACCOUNT_B, ORIGIN, PREFIX, SyntheticSession, synthetic_factory
@@ -253,7 +253,7 @@ class RecommendationApiTests(IsolatedAsyncioTestCase):
         self.assertEqual(runner_calls[0]["report"]["evidence"], expected_evidence)
 
     async def test_skill_run_history_reports_and_consent_are_consistent(self):
-        from recommendations.mcp_e6_adapter import run_mcp_recommendations
+        from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations
         from test_mcp_engine import _Runtime, _Session, _MCP, _response, _tool, _empty_result
         runtime = _Runtime([
             _response("tool_use", [_tool("s1", "skills", {"skill_name": "vector-storage"}),
@@ -369,7 +369,7 @@ class RecommendationApiTests(IsolatedAsyncioTestCase):
         self.assertIn("Cita ausente", history.text)
 
     async def test_initial_payload_download_matches_message_and_rejects_drift(self):
-        from recommendations.mcp_e6_adapter import run_mcp_recommendations
+        from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations
         from test_mcp_engine import _Runtime, _Session, _response, _empty_result
 
         runtime = _Runtime([_response("end_turn", [{"text": _empty_result()}])])
@@ -664,7 +664,7 @@ class RecommendationApiTests(IsolatedAsyncioTestCase):
         self.assertEqual((await self.get(export_path.replace(ACCOUNT, ACCOUNT_B, 1), client)).status_code, 404)
 
     async def test_async_run_rejects_only_documented_provider_output_ceiling(self):
-        with patch("recommendations.execution.public_model_limits", return_value={
+        with patch('backend.recommendations.execution.public_model_limits', return_value={
             "max_context_tokens": 100_000, "max_output_tokens": 1024,
             "inference_timeout_seconds": 30, "source_url": "https://provider.example/fixture",
         }):
@@ -1139,8 +1139,8 @@ class RecommendationApiTests(IsolatedAsyncioTestCase):
         self.assertNotIn("Detalle por ronda Bedrock", legacy_export.text)
 
     async def test_technical_history_escapes_xss_in_queries_params_titles_and_versions(self):
-        from recommendation_history import render_recommendation_history
-        import integration_schemas as schemas
+        from backend.reporting.recommendation_history import render_recommendation_history
+        import backend.api.integration_schemas as schemas
 
         xss_query = 'Amazon S3 <script>alert("q")</script> encryption'
         xss_title = 'Guide "<script>alert(1)</script>" <tag>'

@@ -4,13 +4,13 @@ import json
 from types import SimpleNamespace
 from unittest import TestCase
 
-from recommendations.diagnostic_evidence import DiagnosticEvidence, compact_diagnostic
-from recommendations.evidence_preflight import STAGE_POLICY
-from recommendations.evidence_preparation import prepare_evidence
-from recommendations.evidence_synthesis import (
+from backend.recommendations.diagnostic_evidence import DiagnosticEvidence, compact_diagnostic
+from backend.recommendations.evidence_preflight import STAGE_POLICY
+from backend.recommendations.evidence_preparation import prepare_evidence
+from backend.recommendations.evidence_synthesis import (
     CORRECTION_SCHEMA, SYNTHESIS_SCHEMA, repair_mechanical, synthesize, validate_synthesis_text,
 )
-from recommendations.mcp_grounding import Grounding
+from backend.recommendations.mcp_grounding import Grounding
 from test_strands_grounded import _case, _case_refs
 from test_mcp_engine import SOURCE_ID, SOURCE_URL
 

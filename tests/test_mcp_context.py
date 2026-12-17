@@ -3,10 +3,10 @@ from copy import deepcopy
 from hashlib import sha256
 from unittest import TestCase
 
-from recommendations.evidence_adapter import adapt_e6_report, assert_no_sensitive_leaks
-from recommendations.mcp_context import payload_text
-from recommendations.mcp_e6_adapter import prepare_e6_input
-from recommendations.execution import ExecutionSettings
+from backend.recommendations.evidence_adapter import adapt_e6_report, assert_no_sensitive_leaks
+from backend.recommendations.mcp_context import payload_text
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input
+from backend.recommendations.execution import ExecutionSettings
 from scenarios import load_v2_scenarios
 from test_e6_evidence import fixture_scan
 from test_f32_evidence_survival import _build_full_18_measurement_report

@@ -35,12 +35,10 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
-COPY --chown=datalens:datalens *.py ./
-COPY --chown=datalens:datalens assessment ./assessment
-COPY --chown=datalens:datalens recommendations ./recommendations
+COPY --chown=datalens:datalens backend ./backend
 
 USER 10001:10001
 EXPOSE 8000
 
 # One Uvicorn process with its in-memory workflow; Nginx is the only exposed edge.
-CMD ["python", "-m", "uvicorn", "integration_api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-proxy-headers", "--no-access-log"]
+CMD ["python", "-m", "uvicorn", "backend.api.integration_api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-proxy-headers", "--no-access-log"]

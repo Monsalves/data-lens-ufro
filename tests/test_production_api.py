@@ -14,10 +14,10 @@ import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 from pymongo import MongoClient
 
-import main
-from integration_api import _configured_store, create_app, Workflow
-from integration_security import CognitoAccessTokens, ProductionSettings
-from integration_storage import MemoryStore, MongoStore
+import backend.main as main
+from backend.api.integration_api import _configured_store, create_app, Workflow
+from backend.security.integration_security import CognitoAccessTokens, ProductionSettings
+from backend.storage.integration_storage import MemoryStore, MongoStore
 from test_integration_api import ACCOUNT_B, KB2, REGION, SyntheticSession, TERMINAL
 
 
@@ -182,7 +182,7 @@ class ProductionApiTests(IsolatedAsyncioTestCase):
         self.jwks.assert_awaited_once()
         self.assertEqual(await verifier.subject(headers["Authorization"]), "alice")
         self.assertEqual(await verifier.subject(headers["Authorization"]), "alice")
-        with patch("integration_security.monotonic", return_value=time.monotonic() + 31):
+        with patch('backend.security.integration_security.monotonic', return_value=time.monotonic() + 31):
             self.assertEqual(await verifier.subject(self.auth(key=self.other_key, kid="rotated")["Authorization"]),
                              "alice")
         self.assertEqual(self.jwks.await_count, 3)

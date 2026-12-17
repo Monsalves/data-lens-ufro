@@ -5,8 +5,8 @@ from copy import deepcopy
 from types import SimpleNamespace
 from unittest import TestCase
 
-from recommendations.evidence_selector import SELECTOR_SCHEMA, select_document_passages
-from recommendations.inference import OperationError
+from backend.recommendations.evidence_selector import SELECTOR_SCHEMA, select_document_passages
+from backend.recommendations.inference import OperationError
 
 
 SOURCE_ID = "src_1"

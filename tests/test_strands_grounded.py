@@ -6,15 +6,15 @@ import json
 from types import SimpleNamespace
 from unittest import TestCase
 
-from assessment.e6_model import MEASURED, PARTIAL, UNKNOWN
-from integration_schemas import RecommendationRun
-from integration_storage import _recommendation_run
-from recommendation_history import render_recommendation_history
-from recommendations.diagnostic_evidence import DiagnosticEvidence
-from recommendations.execution import ExecutionSettings
-from recommendations.inference import DiagnosticProvenance, InferenceConfig, OperationError
-from recommendations.mcp_e6_adapter import prepare_e6_input, run_mcp_recommendations
-from recommendations.mcp_grounding import GROUNDED_SCHEMA, Grounding
+from backend.assessment.e6_model import MEASURED, PARTIAL, UNKNOWN
+from backend.api.integration_schemas import RecommendationRun
+from backend.storage.integration_storage import _recommendation_run
+from backend.reporting.recommendation_history import render_recommendation_history
+from backend.recommendations.diagnostic_evidence import DiagnosticEvidence
+from backend.recommendations.execution import ExecutionSettings
+from backend.recommendations.inference import DiagnosticProvenance, InferenceConfig, OperationError
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input, run_mcp_recommendations
+from backend.recommendations.mcp_grounding import GROUNDED_SCHEMA, Grounding
 from test_e6_evidence import fixture_scan
 from test_mcp_engine import MODEL, SOURCE_ID, SOURCE_URL, _MCP, _Runtime, _Session, _response, _tool
 

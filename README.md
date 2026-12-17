@@ -4,6 +4,12 @@ Prototipo para el diagnóstico técnico de la capa de datos en soluciones RAG so
 
 Esta copia independiente se basa en la revisión `2c14bf74cab1886ef42ac9bbbf7cfaad8d30250b` de `feature/deployment-aws` del repositorio técnico original. Se excluye material histórico que no resulta necesario para ejecutar y verificar el prototipo. No contiene infraestructura de producción ni secretos configurados en GitHub.
 
+## Organización del código
+
+El backend está agrupado en `backend/`: `api/`, `discovery/`, `diagnostics/`, `assessment/`, `recommendations/`, `security/`, `storage/`, `infrastructure/` y `reporting/`. El frontend se conserva en `frontend-v4/` y las pruebas en `tests/`.
+
+La reorganización es estructural; corresponde a la revisión técnica `bbff4e45bdb3b58e5fdd8cd818f107dd11722266`.
+
 ## Instalación local
 
 Requisitos: Linux, Python 3.14, Node.js 22, MongoDB 7.0 (local o accesible) y `uvx` en el PATH.

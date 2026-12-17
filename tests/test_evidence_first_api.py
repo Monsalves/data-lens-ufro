@@ -7,9 +7,9 @@ from unittest import IsolatedAsyncioTestCase
 
 from httpx import ASGITransport, AsyncClient
 
-from integration_api import create_app
-from integration_storage import MemoryStore
-from recommendations.mcp_e6_adapter import run_mcp_recommendations, prepare_e6_input
+from backend.api.integration_api import create_app
+from backend.storage.integration_storage import MemoryStore
+from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations, prepare_e6_input
 from scripts.v2_int_01.freeze import FIXTURES
 from test_assessment import REGION
 from test_evidence_first import EvidenceScenarioRuntime, PUBLIC_SECTION

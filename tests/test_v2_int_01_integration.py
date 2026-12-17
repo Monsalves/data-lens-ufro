@@ -12,10 +12,10 @@ import json
 
 from httpx import ASGITransport, AsyncClient
 
-from integration_api import create_app
-from integration_storage import MemoryStore
-from recommendations.mcp_e6_adapter import run_mcp_recommendations
-from recommendations.mcp_engine import SKILL_ORIENTATION
+from backend.api.integration_api import create_app
+from backend.storage.integration_storage import MemoryStore
+from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations
+from backend.recommendations.mcp_engine import SKILL_ORIENTATION
 from scripts.v2_int_01.freeze import FIXTURES, TITLE, fixture_files
 from test_mcp_engine import _MCP, _Runtime, _Session
 from test_strands_recommendations import MODEL, final
@@ -47,7 +47,7 @@ class V2Int01IntegrationTests(IsolatedAsyncioTestCase):
 
         store = MemoryStore()
         with TemporaryDirectory() as directory, patch(
-                "local_recommendation_export.downloads_directory", return_value=Path(directory)):
+                'backend.reporting.local_recommendation_export.downloads_directory', return_value=Path(directory)):
             app = create_app(store=store, recommendation_model_id=MODEL, inference_region="us-east-1",
                              inference_profile="fixture", local_profiles=True, local_auto_export=True,
                              recommendation_runner=runner)

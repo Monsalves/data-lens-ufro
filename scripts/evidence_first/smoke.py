@@ -11,7 +11,7 @@ from botocore.exceptions import ClientError
 from botocore.session import get_session
 from botocore.validate import validate_parameters
 
-from recommendations.mcp_capabilities import _base_model_id, supports_mcp_structured_output
+from backend.recommendations.mcp_capabilities import _base_model_id, supports_mcp_structured_output
 
 
 MODEL = "us.anthropic.claude-sonnet-5-5"

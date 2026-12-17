@@ -6,13 +6,13 @@ the AWS Price List API (AmazonBedrockFoundationModels, AmazonBedrock), consulted
 
 from unittest import TestCase
 
-from recommendations.inference import (
+from backend.recommendations.inference import (
     InferenceConfig, OperationError, _build_output_config, describe_model_capabilities, detect_inference_mode,
 )
-from recommendations.mcp_capabilities import (
+from backend.recommendations.mcp_capabilities import (
     prompt_cache_support, public_model_limits, supports_mcp_structured_output,
 )
-from recommendations.telemetry import (
+from backend.recommendations.telemetry import (
     AttemptTelemetry, calculate_cost_estimate, calculate_tiered_cost_estimate, lookup_pricing_rate,
 )
 

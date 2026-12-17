@@ -7,18 +7,18 @@ from unittest import TestCase
 
 from botocore.exceptions import ClientError
 
-import main
-from assessment.aws_projection import ReadProjection
-from assessment.e6 import SOURCE_DEPENDENT, run
-from assessment.e6_catalog import CATALOG
-from assessment.e6_html import validate
-from assessment.e6_sanitize import sanitize_report
-from assessment.engine import scan_scope
-from diagnostic_aws import DiagnosticSession
+import backend.main as main
+from backend.assessment.aws_projection import ReadProjection
+from backend.assessment.e6 import SOURCE_DEPENDENT, run
+from backend.assessment.e6_catalog import CATALOG
+from backend.assessment.e6_html import validate
+from backend.assessment.e6_sanitize import sanitize_report
+from backend.assessment.engine import scan_scope
+from backend.diagnostics.diagnostic_aws import DiagnosticSession
 from test_assessment import ACCOUNT, BUCKET, CONNECTION, KB1, SOURCE
 from test_e6_evidence import EvidenceSession
 from test_topology import e4_report
-from topology import MANAGED_CONNECTOR, resolve_topology, select_bases
+from backend.discovery.topology import MANAGED_CONNECTOR, resolve_topology, select_bases
 
 
 CONNECTOR = {

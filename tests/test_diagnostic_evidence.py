@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 from unittest import TestCase
 
-from recommendations.diagnostic_evidence import (
+from backend.recommendations.diagnostic_evidence import (
     EVIDENCE_TOOL_NAME, PAGE_BYTES, DiagnosticEvidence, compact_diagnostic,
 )
-from recommendations.mcp_context import payload_text
-from recommendations.mcp_e6_adapter import prepare_e6_input
+from backend.recommendations.mcp_context import payload_text
+from backend.recommendations.mcp_e6_adapter import prepare_e6_input
 from test_f32_evidence_survival import _build_full_18_measurement_report
 
 

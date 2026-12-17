@@ -1,6 +1,6 @@
 # Imagen Nginx de Data Lens: sirve el frontend React compilado y reenvía /api/*
 # al backend. Se construye desde la raíz del repositorio porque frontend-v4
-# importa ../../recommendations/artifacts/autonomous_defaults.json:
+# importa ../../backend/recommendations/artifacts/autonomous_defaults.json:
 #   docker build -f deploy/frontend.Dockerfile --target web \
 #     --build-arg VITE_DATA_LENS_COGNITO_DOMAIN=https://tenant.auth.region.amazoncognito.com \
 #     --build-arg VITE_DATA_LENS_COGNITO_CLIENT_ID=... \
@@ -13,7 +13,7 @@ COPY frontend-v4/package.json frontend-v4/package-lock.json ./frontend-v4/
 RUN npm ci --prefix frontend-v4
 
 COPY frontend-v4/ ./frontend-v4/
-COPY recommendations/artifacts/ ./recommendations/artifacts/
+COPY backend/recommendations/artifacts/ ./backend/recommendations/artifacts/
 
 ARG VITE_DATA_LENS_MODE=production
 ARG VITE_DATA_LENS_COGNITO_DOMAIN

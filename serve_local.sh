@@ -35,5 +35,5 @@ export DATA_LENS_BEDROCK_ALLOW_SAME_PRINCIPAL_LOCAL="${DATA_LENS_BEDROCK_ALLOW_S
 export DATA_LENS_LOCAL_LAB="${DATA_LENS_LOCAL_LAB:-0}"
 # Set an empty value to use only Knowledge MCP, or supply an allowlisted stdio configuration.
 export DATA_LENS_DOCUMENTATION_MCP_STDIO="${DATA_LENS_DOCUMENTATION_MCP_STDIO-default}"
-exec "$python" -m uvicorn integration_api:app --host 127.0.0.1 \
+exec "$python" -m uvicorn backend.api.integration_api:app --host 127.0.0.1 \
     --port "${DATA_LENS_HTTP_PORT:-8830}" --workers 1 --no-proxy-headers --no-access-log

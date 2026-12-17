@@ -9,9 +9,9 @@ from unittest.mock import patch
 
 from strands.vended_plugins.skills import Skill
 
-from recommendations import approved_skills
-from recommendations.execution import ExecutionSettings
-from recommendations.mcp_engine import SKILL_ORIENTATION, SYSTEM_PROMPT
+from backend.recommendations import approved_skills
+from backend.recommendations.execution import ExecutionSettings
+from backend.recommendations.mcp_engine import SKILL_ORIENTATION, SYSTEM_PROMPT
 from scenarios import load_v2_scenarios
 import test_strands_recommendations as native
 from test_mcp_engine import SOURCE_ID, _MCP, _Runtime, _response, _tool
@@ -265,7 +265,7 @@ class AgentSkillsTests(TestCase):
         self.assertEqual(result["sources"], [])
 
     def test_activated_context_counts_toward_next_request_limit(self):
-        from recommendations.execution import TECHNICAL
+        from backend.recommendations.execution import TECHNICAL
         first = self.skills()
         cap = first["context_breakdown"]["request_body_bytes"] + 100
         with patch.dict(TECHNICAL, max_message_bytes=cap):

@@ -21,7 +21,7 @@ Internet ──443──▶ Nginx ──/api/*──▶ FastAPI (uvicorn, 1 proc
 
 - **Acceso por IPv4 pública.** El navegador usa `https://<IPv4>/`. El backend exige que el
   `Host` sea esa IPv4 y que el `Origin` (si viene) sea `https://<IPv4>`
-  (`integration_security.py` acepta DNS o IPv4 canónica pública). Las demás validaciones no
+  (`backend/security/integration_security.py` acepta DNS o IPv4 canónica pública). Las demás validaciones no
   cambian: JWT de Cognito (RS256, emisor, `client_id`, grupo), CSP, límites de cuerpo, MCP e
   inferencia Bedrock con el rol de la instancia.
 - **HTTPS con Let's Encrypt para la IP.** Certbot (imagen oficial, plugin webroot) pide un

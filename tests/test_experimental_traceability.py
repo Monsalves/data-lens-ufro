@@ -17,17 +17,17 @@ _TESTS_DIR = str(Path(__file__).resolve().parent)
 if _TESTS_DIR not in sys.path:
     sys.path.insert(0, _TESTS_DIR)
 
-import main
-from assessment.e6_sanitize import sanitize_report, sanitize_report_with_audit
-from integration_api import create_app
-from integration_storage import MemoryStore
-from recommendations.inference import (
+import backend.main as main
+from backend.assessment.e6_sanitize import sanitize_report, sanitize_report_with_audit
+from backend.api.integration_api import create_app
+from backend.storage.integration_storage import MemoryStore
+from backend.recommendations.inference import (
     ConverseResult,
     DiagnosticProvenance,
     InferenceConfig,
     describe_model_capabilities,
 )
-from recommendations.telemetry import calculate_cost_estimate, lookup_pricing_rate
+from backend.recommendations.telemetry import calculate_cost_estimate, lookup_pricing_rate
 from test_assessment import ACCOUNT, REGION
 from test_integration_api import ORIGIN, PREFIX, SyntheticSession, synthetic_factory
 from test_recommendations_api import ACCOUNT_INFERENCE, MODEL, SyntheticRuntime, archive, archived_fixture

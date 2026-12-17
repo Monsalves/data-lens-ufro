@@ -10,10 +10,10 @@ from unittest.mock import patch
 
 from botocore.exceptions import ClientError
 
-import main
-from assessment.aws_reader import Reader
-from assessment.engine import CATALOG, MEASUREMENTS, execute, scan_parameters, scan_scope, select_measurements
-from review import ReviewError
+import backend.main as main
+from backend.assessment.aws_reader import Reader
+from backend.assessment.engine import CATALOG, MEASUREMENTS, execute, scan_parameters, scan_scope, select_measurements
+from backend.discovery.review import ReviewError
 from test_topology import ACCOUNT, CALLER, CLASSIC, KB1, REGION, SOURCE, e4_report
 
 BUCKET = "documents-fixture"
@@ -198,7 +198,7 @@ class ObservationFixtures:
     WRITER = f"arn:aws:iam::{ACCOUNT}:role/writer"
 
     def reader(self, answers=None):
-        from assessment.aws_reader import Reader as LocalReader
+        from backend.assessment.aws_reader import Reader as LocalReader
         session = AnswerSession(answers or {})
         reader = LocalReader(session, main.CLIENT_CONFIG)
         reader.account_id = ACCOUNT
@@ -229,7 +229,7 @@ class ObservationFixtures:
 
 class ObservationTests(ObservationFixtures, TestCase):
     def test_observations_describe_cached_configuration_without_new_calls(self):
-        from assessment.observations import collect_observations
+        from backend.assessment.observations import collect_observations
         policy = {"Version": "2012-10-17", "Statement": [
             {"Sid": "Partner", "Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::111122223333:root"},
              "Action": ["s3:PutObject"], "Resource": f"{BUCKET_ARN}/docs/*"},
@@ -274,7 +274,7 @@ class ObservationTests(ObservationFixtures, TestCase):
         self.assertNotIn("OBS-VECTOR-DATA-ACCESS", rows)
 
     def test_missing_or_failed_queries_are_reported_instead_of_inferred(self):
-        from assessment.observations import collect_observations
+        from backend.assessment.observations import collect_observations
         session, reader = self.reader()
         reader.call("iam", "get_role", region=REGION, RoleName="fixture")
         rows = self.by_id(collect_observations(reader, self.kb(), self.source(), {"type": "MANAGED"}))
@@ -285,8 +285,8 @@ class ObservationTests(ObservationFixtures, TestCase):
         self.assertIn("AccessDenied", rows["OBS-KB-ROLE-TRUST"]["reason"])
 
     def test_vector_data_access_separates_index_writers_from_the_kb_role(self):
-        from assessment.observations import collect_observations
-        from assessment.vector_store import collect_vector
+        from backend.assessment.observations import collect_observations
+        from backend.assessment.vector_store import collect_vector
         data_policy = [{"Principal": [ROLE, self.WRITER], "Rules": [
             {"ResourceType": "index", "Resource": ["index/coll/idx"], "Permission": ["aoss:ReadDocument", "aoss:WriteDocument"]},
             {"ResourceType": "collection", "Resource": ["collection/other"], "Permission": ["aoss:CreateCollectionItems"]},
@@ -330,7 +330,7 @@ class EvidenceExtensionTests(ObservationFixtures, TestCase):
     TRAIL = f"arn:aws:cloudtrail:{REGION}:{ACCOUNT}:trail/main"
 
     def test_metadata_files_and_tag_keys_come_from_cached_listings(self):
-        from assessment.observations import collect_observations
+        from backend.assessment.observations import collect_observations
         session, reader = self.reader({
             ("s3", "list_objects_v2"): {"Contents": [{"Key": "docs/a.pdf"}, {"Key": "docs/a.pdf.metadata.json"},
                                                      {"Key": "docs/b.pdf"}, {"Key": "docs/c.pdf.metadata.json"}]},
@@ -360,7 +360,7 @@ class EvidenceExtensionTests(ObservationFixtures, TestCase):
         self.assertNotIn("OBS-SECURITY-HUB-FINDINGS", rows)
 
     def test_vector_data_events_follow_cached_trail_selectors(self):
-        from assessment.observations import collect_observations
+        from backend.assessment.observations import collect_observations
         selectors = {"AdvancedEventSelectors": [{"FieldSelectors": [
             {"Field": "eventCategory", "Equals": ["Data"]},
             {"Field": "resources.type", "Equals": ["AWS::AOSS::Collection"]},
@@ -381,7 +381,7 @@ class EvidenceExtensionTests(ObservationFixtures, TestCase):
         self.assertEqual(events["trails_with_vector_data_events"][0]["resource_types"], ["AWS::AOSS::Collection"])
 
     def test_wildcard_statements_detail_for_seg04(self):
-        from assessment.account_rules import _wildcard_statements
+        from backend.assessment.account_rules import _wildcard_statements
         rows = _wildcard_statements([
             ("inline:kb", {"Effect": "Allow", "Action": ["s3:*", "s3:GetObject"], "Resource": "*"}),
             ("inline:kb", {"Effect": "Allow", "Action": "bedrock:Retrieve", "Resource": KB_ARN}),
@@ -393,7 +393,7 @@ class EvidenceExtensionTests(ObservationFixtures, TestCase):
         self.assertTrue(rows[1]["not_action"] and rows[1]["has_condition"])
 
     def test_full_scope_reads_malware_protection(self):
-        from assessment.observations import collect_observations
+        from backend.assessment.observations import collect_observations
         plan = {"Arn": "arn:aws:guardduty:us-east-1:123456789012:malware-protection-plan/p1", "Status": "ACTIVE",
                 "ProtectedResource": {"S3Bucket": {"BucketName": BUCKET, "ObjectPrefixes": ["docs/"]}},
                 "Actions": {"Tagging": {"Status": "ENABLED"}}}
@@ -424,7 +424,7 @@ class RetrievalAccessTests(ObservationFixtures, TestCase):
         return kb
 
     def test_resource_policy_lists_external_accounts_and_identity_conditions(self):
-        from assessment.observations import collect_observations
+        from backend.assessment.observations import collect_observations
         policy = {"Statement": [
             {"Effect": "Allow", "Principal": {"AWS": self.CONSUMER},
              "Action": ["bedrock:Retrieve", "bedrock:GetDocumentContent"], "Resource": KB_ARN},
@@ -440,7 +440,7 @@ class RetrievalAccessTests(ObservationFixtures, TestCase):
         self.assertEqual({p["id"] for p in rows["OBS-KB-RESOURCE-POLICY"]["aws_practices"]}, {"MP-031", "MP-028"})
 
     def test_resource_policy_absence_and_vector_kb(self):
-        from assessment.observations import collect_observations
+        from backend.assessment.observations import collect_observations
         missing = ClientError({"Error": {"Code": "ResourceNotFoundException"}}, "GetResourcePolicy")
         _, reader = self.reader({("bedrock-agent", "get_resource_policy"): missing})
         rows = self.by_id(collect_observations(reader, self.managed_kb(), None, {"type": "MANAGED"}, full_scope=True))
@@ -451,7 +451,7 @@ class RetrievalAccessTests(ObservationFixtures, TestCase):
         self.assertNotIn("get_resource_policy", [op for _, op, _ in session.calls])
 
     def test_full_scope_excludes_retired_observations_even_with_opt_in(self):
-        from assessment.observations import collect_observations
+        from backend.assessment.observations import collect_observations
 
         session, reader = self.reader()
         reader.opt_in = True
@@ -461,7 +461,7 @@ class RetrievalAccessTests(ObservationFixtures, TestCase):
                              for service, operation, _ in session.calls))
 
     def test_managed_processing_parses_file_size_limit_and_legacy_requires_aws_partition(self):
-        from assessment.engine import _safe_managed_processing
+        from backend.assessment.engine import _safe_managed_processing
         parsed = _safe_managed_processing({"dataSourceConfiguration": {"managedKnowledgeBaseConnectorConfiguration": {
             "connectorParameters": {"filterConfiguration": {"maxFileSizeInMegaBytes": "12.5"}},
         }}})
@@ -484,8 +484,8 @@ class RetrievalAccessTests(ObservationFixtures, TestCase):
         self.assertFalse(session.calls)
 
     def test_s3_vectors_observation_uses_cached_vector_bucket_arn(self):
-        from assessment.observations import collect_observations
-        from assessment.vector_store import collect_vector
+        from backend.assessment.observations import collect_observations
+        from backend.assessment.vector_store import collect_vector
         bucket_arn = f"arn:aws:s3vectors:{REGION}:{ACCOUNT}:bucket/vec-bkt"
         index_arn = f"{bucket_arn}/index/vec-idx"
         policy = {"Statement": [{"Effect": "Allow", "Principal": {"AWS": ROLE},

@@ -3,7 +3,7 @@
 from copy import deepcopy
 from unittest import TestCase
 
-from recommendations.evidence_preparation import prepare_evidence
+from backend.recommendations.evidence_preparation import prepare_evidence
 
 
 class EvidencePreparationTests(TestCase):

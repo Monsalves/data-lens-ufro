@@ -12,11 +12,11 @@ from unittest.mock import patch
 from botocore.exceptions import ClientError, EndpointConnectionError, ProfileNotFound
 from httpx import ASGITransport, AsyncClient
 
-import main
-from assessment.e6_html import validate
-from integration_api import create_app
-from integration_schemas import E6Report
-from integration_storage import MemoryStore
+import backend.main as main
+from backend.assessment.e6_html import validate
+from backend.api.integration_api import create_app
+from backend.api.integration_schemas import E6Report
+from backend.storage.integration_storage import MemoryStore
 from test_assessment import ACCOUNT, KB1, REGION, SOURCE
 from test_e6_evidence import EvidenceSession
 from test_topology import KB2
@@ -216,7 +216,7 @@ class IntegrationApiTests(IsolatedAsyncioTestCase):
 
     async def test_profiles_list_and_select_explicit_default(self):
         self.profiles["default"] = self.profiles["qa-principal"]
-        with patch("integration_aws.Operations.local_profiles",
+        with patch('backend.infrastructure.integration_aws.Operations.local_profiles',
                    return_value=["default", "qa-principal", "qa-secundaria"]):
             self.assertEqual(await self.get("/connections/profiles"), ["default", "qa-principal", "qa-secundaria"])
         self.session_factory.assert_not_called()
@@ -227,7 +227,7 @@ class IntegrationApiTests(IsolatedAsyncioTestCase):
 
     async def test_profiles_require_enabled_app_and_loopback_peer(self):
         body = {"profile": "qa-principal", "region": REGION}
-        with patch("integration_aws.Operations.local_profiles") as detect:
+        with patch('backend.infrastructure.integration_aws.Operations.local_profiles') as detect:
             for enabled, peer in ((False, "127.0.0.1"), (True, "192.0.2.99")):
                 app = create_app(local_profiles=enabled)
                 async with AsyncClient(transport=ASGITransport(app=app, client=(peer, 1234)),
@@ -263,7 +263,7 @@ class IntegrationApiTests(IsolatedAsyncioTestCase):
             self.assertNotIn("private.example", str(result))
 
     async def test_mixed_run_tracks_real_stages_and_preserves_e6_and_history(self):
-        with patch("integration_aws.Operations.local_profiles", return_value=["qa-principal"]):
+        with patch('backend.infrastructure.integration_aws.Operations.local_profiles', return_value=["qa-principal"]):
             profile, = await self.get("/connections/profiles")
         connection = await self.connect(profile)
         cid = connection['id']

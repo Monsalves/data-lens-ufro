@@ -5,8 +5,8 @@ from unittest import TestCase
 
 from pydantic import ValidationError
 
-from integration_schemas import E6Report
-from recommendations.evidence_adapter import adapt_e6_report
+from backend.api.integration_schemas import E6Report
+from backend.recommendations.evidence_adapter import adapt_e6_report
 from test_e6_evidence import fixture_scan
 
 

@@ -3,9 +3,9 @@
 import json
 from unittest import TestCase
 
-from recommendations.inference import DiagnosticProvenance, InferenceConfig
-from recommendations.mcp_e6_adapter import run_mcp_recommendations
-from integration_storage import _recommendation_run
+from backend.recommendations.inference import DiagnosticProvenance, InferenceConfig
+from backend.recommendations.mcp_e6_adapter import run_mcp_recommendations
+from backend.storage.integration_storage import _recommendation_run
 from test_mcp_engine import MODEL, SOURCE_ID, _MCP, _Runtime, _Session, _response, _tool
 from test_strands_grounded import _case, _case_refs, _passage_id, _raw_grounded
 

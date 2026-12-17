@@ -44,7 +44,7 @@ En este modo debes pasar `--diagnostic-identity-arn` (y `--evaluated-account` si
 
 ### Paso 2.1: `--dry-run` (sin llamadas a AWS)
 
-Prepara el payload saneado, recupera fichas BP del corpus aprobado (`v0.6`), estima los tokens de entrada y calcula la cota superior de costo previo usando el catálogo [`bedrock_pricing_v1.0.json`](../recommendations/artifacts/bedrock_pricing_v1.0.json):
+Prepara el payload saneado, recupera fichas BP del corpus aprobado (`v0.6`), estima los tokens de entrada y calcula la cota superior de costo previo usando el catálogo [`bedrock_pricing_v1.0.json`](../backend/recommendations/artifacts/bedrock_pricing_v1.0.json):
 
 ```bash
 .venv/bin/python -m recommendations.cli \
@@ -118,7 +118,7 @@ En la salida JSON (`salida-v2-07.json` o registro del laboratorio), revisa los s
   - `usage` (`input_tokens`, `output_tokens`) y `latency_ms` representan la **suma acumulada de todos los intentos** (incluyendo respuestas rechazadas o intentos previos descartados por validación en reintentos).
   - Si Bedrock no devuelve métricas en un intento, se registra `usage_status: "unknown"` y `usage: null` (o `"partial"` si faltan solo en algún intento). **Nunca se asume `0` ante métricas faltantes.**
 - **Costo estimado (`cost_estimate`) y presupuesto acumulado (`--max-estimated-cost-usd`)**:
-  - Calculado con el catálogo versionado [`bedrock_pricing_v1.0.json`](../recommendations/artifacts/bedrock_pricing_v1.0.json) (`input + output + cache_read + cache_write`) cuando existe tarifa explícita para `(model_id, region, inference_mode)`.
+  - Calculado con el catálogo versionado [`bedrock_pricing_v1.0.json`](../backend/recommendations/artifacts/bedrock_pricing_v1.0.json) (`input + output + cache_read + cache_write`) cuando existe tarifa explícita para `(model_id, region, inference_mode)`.
   - Incluye `currency`, `effective_date`, `source_url`, `pricing_version` y `rate_card`.
   - Si el modelo, región o modalidad no figura en el catálogo, devuelve `status: "not_calculated"` y `estimated_cost_usd: null` (nunca inventa tarifas); si hay límite presupuestario configurado, la invocación se bloquea antes de llamar a AWS con `EstimatedBudgetPricingUnavailable`.
   - Antes del primer intento y antes de cada reintento, el motor verifica `consumo_acumulado + estimación_siguiente_intento <= max_estimated_cost_usd` (y bloquea también si algún intento previo tiene `usage_status="unknown"`), devolviendo `EstimatedBudgetExceeded` y conservando `attempts`, tokens y `cost_estimate` acumulados.

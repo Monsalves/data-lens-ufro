@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from pymongo import MongoClient
 
-from integration_storage import MemoryStore, MongoStore, StorageConflict, StorageError
+from backend.storage.integration_storage import MemoryStore, MongoStore, StorageConflict, StorageError
 
 
 ACCOUNT = "123456789012"
@@ -311,7 +311,7 @@ class TestMongoInitialization(TestCase):
         self.assertTrue(caught.exception.__suppress_context__)
 
     def test_explicit_mongo_scheme_and_nonempty_database_required(self):
-        with patch("integration_storage.MongoClient") as client:
+        with patch('backend.storage.integration_storage.MongoClient') as client:
             with self.assertRaises(StorageError):
                 MongoStore("localhost", "datalens_fixture").initialize()
             with self.assertRaises(StorageError):

@@ -4,10 +4,10 @@ import json
 from types import SimpleNamespace
 from unittest import TestCase
 
-from recommendations.evidence_research import (
+from backend.recommendations.evidence_research import (
     EvidenceKnowledge, RESEARCH_PROMPT, RESEARCH_SCHEMA, research_prompt, validate_research,
 )
-from recommendations.mcp_output import OutputValidationError
+from backend.recommendations.mcp_output import OutputValidationError
 
 
 class EvidenceResearchTests(TestCase):

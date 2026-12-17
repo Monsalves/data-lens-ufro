@@ -8,10 +8,10 @@ import re
 from time import monotonic
 from urllib.parse import urlsplit
 
-from recommendations.document_policy import public_url
-from recommendations.evidence_documentation import documentation_stdio_factory, resolve_documentation_stdio
-from recommendations.evidence_preflight import knowledge_client as _knowledge_client
-from recommendations.knowledge import REMOTE
+from backend.recommendations.document_policy import public_url
+from backend.recommendations.evidence_documentation import documentation_stdio_factory, resolve_documentation_stdio
+from backend.recommendations.evidence_preflight import knowledge_client as _knowledge_client
+from backend.recommendations.knowledge import REMOTE
 
 
 QUESTIONS = (
