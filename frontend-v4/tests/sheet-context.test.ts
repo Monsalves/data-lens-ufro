@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {partitionSheetResults,type SheetContext} from '../src/sheetContext.ts';
+import type {Measurement,Unit} from '../src/model.ts';
+const item=(id:string,unitId:string):SheetContext=>({measurement:{measurement_id:id} as Measurement,unit:{unit_id:unitId} as Unit});
+const tagging=item('RES-01-M01','tag'),quality=item('CAL-02','fresh'),location=item('CUM-02','geo'),crypto=item('SEG-01-06','crypto'),transit=item('SEG-02','transit'),otherLocation=item('CUM-02','geo2');
+const all=[tagging,quality,location,crypto,transit,otherLocation];
+const ids=(rows:SheetContext[])=>rows.map(x=>x.measurement.measurement_id+'|'+x.unit.unit_id);
+test('asset mode returns all once',()=>{const d=partitionSheetResults(all,'all');assert.equal(d.primary.length,6);assert.equal(d.other.length,0)});
+test('metric mode shows selected unit first, same metric together',()=>{const d=partitionSheetResults(all,'metric',otherLocation);assert.deepEqual(ids(d.primary),['CUM-02|geo2','CUM-02|geo']);assert.equal(d.other.length,4)});
+test('sovereignty uses only matching metrics in priority order',()=>{const d=partitionSheetResults(all,'sovereignty');assert.deepEqual(ids(d.primary),['CUM-02|geo','CUM-02|geo2','SEG-01-06|crypto','SEG-02|transit']);assert.deepEqual(ids(d.other),['RES-01-M01|tag','CAL-02|fresh'])});
+test('selected context stays available even absent from candidate matches',()=>{const d=partitionSheetResults([tagging],'metric',location);assert.equal(d.primary.length,1);assert.equal(d.other.length,1)});
+test('same unit is not repeated',()=>{const d=partitionSheetResults([...all,location],'metric',location);assert.equal(d.all.length,6);assert.equal(d.primary.length+d.other.length,6)});
+test('no inferred sovereignty results',()=>{const d=partitionSheetResults([quality],'sovereignty');assert.equal(d.primary.length,0);assert.equal(d.other.length,1)});

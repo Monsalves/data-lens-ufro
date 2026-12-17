@@ -1,0 +1,513 @@
+{
+  "version": "6.1",
+  "source": "https://docs.google.com/spreadsheets/d/1O6VvElE9pNFTjYA9A-zzpMNahw_nZJS0/edit",
+  "controls": [
+    {
+      "control_id": "RES-01",
+      "pillar": "Responsabilidad",
+      "name": "Responsabilidad sobre activos de datos"
+    },
+    {
+      "control_id": "VIS-02",
+      "pillar": "Visibilidad",
+      "name": "Metadatos y documentación"
+    },
+    {
+      "control_id": "VIS-03",
+      "pillar": "Visibilidad",
+      "name": "Linaje y procedencia"
+    },
+    {
+      "control_id": "VIS-04",
+      "pillar": "Visibilidad",
+      "name": "Visibilidad de transformaciones"
+    },
+    {
+      "control_id": "VIS-05",
+      "pillar": "Visibilidad",
+      "name": "Observabilidad de procesos"
+    },
+    {
+      "control_id": "CAL-02",
+      "pillar": "Calidad",
+      "name": "Actualización y sincronización"
+    },
+    {
+      "control_id": "CAL-04",
+      "pillar": "Calidad",
+      "name": "Completitud de indexación"
+    },
+    {
+      "control_id": "CAL-07",
+      "pillar": "Calidad",
+      "name": "Confiabilidad de los procesos de ingesta"
+    },
+    {
+      "control_id": "SEG-01",
+      "pillar": "Seguridad",
+      "name": "Cifrado en reposo"
+    },
+    {
+      "control_id": "SEG-02",
+      "pillar": "Seguridad",
+      "name": "Cifrado en tránsito"
+    },
+    {
+      "control_id": "SEG-03",
+      "pillar": "Seguridad",
+      "name": "Exposición y aislamiento de recursos"
+    },
+    {
+      "control_id": "SEG-04",
+      "pillar": "Seguridad",
+      "name": "Mínimo privilegio"
+    },
+    {
+      "control_id": "SEG-06",
+      "pillar": "Seguridad",
+      "name": "Gestión y autonomía de claves criptográficas"
+    },
+    {
+      "control_id": "SEG-07",
+      "pillar": "Seguridad",
+      "name": "Auditoría y monitoreo de seguridad"
+    },
+    {
+      "control_id": "CUM-01",
+      "pillar": "Cumplimiento y privacidad",
+      "name": "Clasificación y sensibilidad de datos"
+    },
+    {
+      "control_id": "CUM-02",
+      "pillar": "Cumplimiento y privacidad",
+      "name": "Residencia de datos"
+    },
+    {
+      "control_id": "CUM-06",
+      "pillar": "Cumplimiento y privacidad",
+      "name": "Retención y conservación"
+    }
+  ],
+  "measurements": [
+    {
+      "measurement_id": "RES-01-M01",
+      "control_id": "RES-01",
+      "mode": "base",
+      "name": "Responsable registrado",
+      "unit": "Activo lógico S3/prefijo, KB, colección",
+      "indicator": "N activos con responsable directo o herencia explícita / N concluyentes; cobertura sobre todos los aplicables",
+      "criterion": "Claves de tags y registro de responsables acordados; herencia documentada. Sin esquema o valor interpretable: Por revisar.",
+      "limitation": "No inferir responsable por IAM, cuenta propietaria o tags genéricos.",
+      "apis": "bedrock-agent: ListTagsForResource(resourceArn); s3: GetBucketTagging(Bucket); opensearchserverless: ListTagsForResource(resourceArn)",
+      "fields": "tags (mapa); TagSet[].Key/Value; tags[].key/value",
+      "permissions": "bedrock:ListTagsForResource; s3:GetBucketTagging; aoss:ListTagsForResource",
+      "acceptance": "Activo con tag acordado válido; otro sin tag y sin registro: No cumple solo si el registro exigido es el tag; AccessDenied: No medido."
+    },
+    {
+      "measurement_id": "VIS-02-M01",
+      "control_id": "VIS-02",
+      "mode": "base",
+      "name": "Completitud de metadatos de activos",
+      "unit": "KB, fuente, bucket/prefijo, colección",
+      "indicator": "N activos con atributos exigidos presentes / N concluyentes; N pares atributo–activo presentes / N concluyentes",
+      "criterion": "Perfil mínimo acordado por tipo; texto no vacío ni marcador genérico; no evaluar veracidad.",
+      "limitation": "Nombre existente no acredita propósito ni calidad de documentación.",
+      "apis": "bedrock-agent: GetKnowledgeBase(knowledgeBaseId), GetDataSource(knowledgeBaseId,dataSourceId); aoss: BatchGetCollection(ids); reutilizar tags RES-01",
+      "fields": "knowledgeBase.name/description; dataSource.name/description; collectionDetails[].name/description; tags",
+      "permissions": "bedrock:GetKnowledgeBase; bedrock:GetDataSource; aoss:BatchGetCollection; permisos RES-01",
+      "acceptance": "Perfil exige descripción; descripción vacía confirmada: No cumple; perfil no definido: Por revisar."
+    },
+    {
+      "measurement_id": "VIS-02-M02",
+      "control_id": "VIS-02",
+      "mode": "opt_in",
+      "name": "Completitud de metadatos documentales",
+      "unit": "Documento PDF elegible en prefijo",
+      "indicator": "N pares documento–atributo completos / N pares concluyentes; mostrar N documentos muestreados",
+      "criterion": "Perfil documental de negocio; nombre/fecha técnica no reemplazan emisor, versión o vigencia declarada.",
+      "limitation": "HeadObject requiere permiso que permite GetObject; no conceder en modo base; no leer contenido ni sidecars por defecto.",
+      "apis": "s3: ListObjectsV2(Bucket,Prefix); HeadObject(Bucket,Key); GetObjectTagging(Bucket,Key) si autorizado",
+      "fields": "Contents[].Key/Size/LastModified; Metadata; ContentType; TagSet",
+      "permissions": "s3:ListBucket; s3:GetObject (HeadObject); s3:GetObjectTagging",
+      "acceptance": "Muestra autorizada con versión faltante: No cumple si exigida; sin permiso: No medido."
+    },
+    {
+      "measurement_id": "VIS-03-M01",
+      "control_id": "VIS-03",
+      "mode": "base",
+      "name": "Trazabilidad de arquitectura",
+      "unit": "Ruta agente/alias–KB–fuente–colección/índice",
+      "indicator": "N rutas con todos los vínculos requeridos verificados / N rutas concluyentes; enumerar aristas no resueltas",
+      "criterion": "Relación configurada habilitada y recurso destino identificado; no declarar flujo ejecutado. Ruta parcial por permiso: No medido para tramo.",
+      "limitation": "No exige linaje por chunk; no deducir relación por nombre, tags ni coexistencia. AgentCore requiere evidencia explícita.",
+      "apis": "bedrock-agent: ListAgentAliases(agentId), GetAgentAlias(agentId,agentAliasId), ListAgentKnowledgeBases(agentId,agentVersion), GetKnowledgeBase(knowledgeBaseId), ListDataSources(knowledgeBaseId), GetDataSource(knowledgeBaseId,dataSourceId); aoss: BatchGetCollection(ids)",
+      "fields": "agentAlias.routingConfiguration[].agentVersion; agentKnowledgeBaseSummaries[].knowledgeBaseId/knowledgeBaseState; knowledgeBase.storageConfiguration.opensearchServerlessConfiguration.collectionArn/vectorIndexName; dataSource.dataSourceConfiguration.s3Configuration.bucketArn/inclusionPrefixes; collectionDetails[].arn/status",
+      "permissions": "bedrock:ListAgentAliases; bedrock:GetAgentAlias; bedrock:ListAgentKnowledgeBases; bedrock:GetKnowledgeBase; bedrock:ListDataSources; bedrock:GetDataSource; aoss:BatchGetCollection",
+      "acceptance": "Alias versión 3 con KB habilitada y S3/AOSS verificables: ruta configurada completa; asociación deshabilitada no se clasifica activa."
+    },
+    {
+      "measurement_id": "VIS-04-M01",
+      "control_id": "VIS-04",
+      "mode": "base",
+      "name": "Configuración de transformaciones",
+      "unit": "Etapa aplicable por data source y KB",
+      "indicator": "N etapas con configuración o default documentado identificable / N etapas aplicables concluyentes",
+      "criterion": "Identificar parsing, chunking, embedding y transformación personalizada si existe; aceptar defaults verificados.",
+      "limitation": "No evaluar calidad de embeddings, estrategia óptima, código Lambda ni configuración histórica aplicada.",
+      "apis": "bedrock-agent: GetDataSource; GetKnowledgeBase",
+      "fields": "dataSource.vectorIngestionConfiguration.chunkingConfiguration/parsingConfiguration/customTransformationConfiguration; knowledgeBase.knowledgeBaseConfiguration.vectorKnowledgeBaseConfiguration.embeddingModelArn",
+      "permissions": "bedrock:GetDataSource; bedrock:GetKnowledgeBase",
+      "acceptance": "Chunking omitido con default oficial aplicable: registrado; transformación desconocida por error: No medido."
+    },
+    {
+      "measurement_id": "VIS-05-M01",
+      "control_id": "VIS-05",
+      "mode": "base",
+      "name": "Historial de ingesta disponible",
+      "unit": "Fuente–KB en ventana",
+      "indicator": "N fuentes con historial observable para actividad esperada / N fuentes concluyentes; conteo de ejecuciones y ventana",
+      "criterion": "Si hubo actividad esperada, registros consultables; sin actividad esperada no implica defecto. Requisito de observabilidad acordado.",
+      "limitation": "Historial accesible no equivale a monitoreo de seguridad ni a éxito de ingesta.",
+      "apis": "bedrock-agent: ListIngestionJobs(knowledgeBaseId,dataSourceId); GetIngestionJob(knowledgeBaseId,dataSourceId,ingestionJobId)",
+      "fields": "ingestionJobSummaries[].ingestionJobId/status/startedAt/updatedAt; ingestionJob.status/statistics/failureReasons",
+      "permissions": "bedrock:ListIngestionJobs; bedrock:GetIngestionJob",
+      "acceptance": "Fuente con historial visible: evidencia de observabilidad; cero jobs y actividad desconocida: Por revisar."
+    },
+    {
+      "measurement_id": "VIS-05-M02",
+      "control_id": "VIS-05",
+      "mode": "opt_in",
+      "name": "Cobertura de logs y alertas",
+      "unit": "Proceso de ingesta identificado",
+      "indicator": "N procesos con registro requerido configurado y N con alerta requerida / N concluyentes por criterio",
+      "criterion": "Correlación por ARN/dimensiones; alerta solo si requerida. No probar entrega.",
+      "limitation": "Grupo de logs o alarma genérica no acredita cobertura del proceso; no leer mensajes.",
+      "apis": "logs: DescribeDeliverySources, DescribeDeliveries, DescribeLogGroups; cloudwatch: DescribeAlarms",
+      "fields": "deliverySources[].resourceArns/logType; deliveries[].deliverySourceName/deliveryDestinationArn; logGroups[].arn/retentionInDays; MetricAlarms[].Namespace/MetricName/Dimensions/AlarmActions/ActionsEnabled (o Metrics)",
+      "permissions": "logs:DescribeDeliverySources; logs:DescribeDeliveries; logs:DescribeLogGroups; cloudwatch:DescribeAlarms",
+      "acceptance": "Alarma sin vínculo con fuente: no cuenta; permisos ausentes: No medido."
+    },
+    {
+      "measurement_id": "CAL-02-M01",
+      "control_id": "CAL-02",
+      "mode": "base",
+      "name": "Antigüedad de última ingesta completa",
+      "unit": "Fuente–KB",
+      "indicator": "Horas desde updatedAt del último COMPLETE observado hasta corte UTC; reportar fallos documentales por separado",
+      "criterion": "Comparar con cadencia acordada solo si se requiere sincronización periódica; no equivale a retraso real.",
+      "limitation": "updatedAt es marca temporal del registro, aproximación de fin; sin historial, no inventar fecha.",
+      "apis": "bedrock-agent: ListIngestionJobs; GetIngestionJob",
+      "fields": "status; updatedAt; startedAt; statistics.numberOfDocumentsFailed",
+      "permissions": "bedrock:ListIngestionJobs; bedrock:GetIngestionJob",
+      "acceptance": "COMPLETE hace 48 h, objetivo 24 h: brecha de cadencia si aplicable, no prueba documento obsoleto."
+    },
+    {
+      "measurement_id": "CAL-02-M02",
+      "control_id": "CAL-02",
+      "mode": "base",
+      "name": "Cambios candidatos pendientes de sincronizar",
+      "unit": "Documento elegible por fuente",
+      "indicator": "N objetos modificados después de última ingesta COMPLETE; edad de cambios candidatos; N / N objetos listados",
+      "criterion": "Señal de riesgo, Por revisar; solo No cumple si vínculo versión–incorporación demuestra atraso respecto del plazo aprobado.",
+      "limitation": "Ingesta directa puede actualizar fuera del job; timestamps no prueban versión incorporada; no inferir eliminación.",
+      "apis": "s3: ListObjectsV2(Bucket,Prefix); bedrock-agent: ListIngestionJobs, ListKnowledgeBaseDocuments(knowledgeBaseId,dataSourceId)",
+      "fields": "Contents[].Key/LastModified; ingestionJobSummaries[].status/updatedAt; documentDetails[].identifier/status/updatedAt",
+      "permissions": "s3:ListBucket; bedrock:ListIngestionJobs; bedrock:ListKnowledgeBaseDocuments",
+      "acceptance": "Cambio posterior con estado INDEXED: candidato, no incumplimiento automático."
+    },
+    {
+      "measurement_id": "CAL-04-M01",
+      "control_id": "CAL-04",
+      "mode": "base",
+      "name": "Cobertura de indexación observable",
+      "unit": "Documento PDF elegible por fuente–KB",
+      "indicator": "N INDEXED / N elegibles con estado concluyente; cobertura = N concluyentes / N elegibles; reportar no encontrados",
+      "criterion": "Universo PDF según prefijo y exclusiones; INDEXED cumple criterio de estado, no fidelidad; FAILED/NOT_FOUND confirmado no cumple si exigido; parciales según requisito.",
+      "limitation": "Cruce por URI exacta; ausencia de fila no prueba no indexación; confirmar con consulta puntual si soportada. Paginar ambos lados.",
+      "apis": "s3: ListObjectsV2(Bucket,Prefix); bedrock-agent: ListKnowledgeBaseDocuments; GetKnowledgeBaseDocuments(knowledgeBaseId,dataSourceId,documentIdentifiers) para reconciliación autorizada",
+      "fields": "Contents[].Key; documentDetails[].identifier.s3.location.uri; status/statusReason/updatedAt",
+      "permissions": "s3:ListBucket; bedrock:ListKnowledgeBaseDocuments; bedrock:GetKnowledgeBaseDocuments",
+      "acceptance": "10 elegibles: 8 INDEXED, 1 FAILED, 1 desconocido: 8/9 y cobertura 9/10."
+    },
+    {
+      "measurement_id": "CAL-04-M02",
+      "control_id": "CAL-04",
+      "mode": "base",
+      "name": "Distribución de estados documentales",
+      "unit": "Documento por fuente–KB",
+      "indicator": "Conteo por INDEXED, PARTIALLY_INDEXED, FAILED, METADATA_PARTIALLY_INDEXED, METADATA_UPDATE_FAILED, IGNORED, NOT_FOUND, STARTING/PENDING/IN_PROGRESS, DELETING/DELETE_IN_PROGRESS y desconocido",
+      "criterion": "Pendiente dentro de plazo: Por revisar, no fallo; IGNORED justificado: excluir; desconocido por acceso: No medido; no sumar al score otra vez.",
+      "limitation": "No inferir contenido de los chunks; indicador diagnóstico del mismo control.",
+      "apis": "bedrock-agent: ListKnowledgeBaseDocuments; reutilizar reconciliación CAL-04-M01",
+      "fields": "documentDetails[].status/statusReason",
+      "permissions": "bedrock:ListKnowledgeBaseDocuments",
+      "acceptance": "Estado PARTIALLY_INDEXED no cuenta como INDEXED; conservar motivo disponible."
+    },
+    {
+      "measurement_id": "CAL-07-M01",
+      "control_id": "CAL-07",
+      "mode": "base",
+      "name": "Tasa de éxito de ejecuciones",
+      "unit": "Job terminal por fuente y ventana",
+      "indicator": "100 × COMPLETE / (COMPLETE + FAILED); STOPPED separado; reportar activos y alcance temporal",
+      "criterion": "Objetivo de éxito acordado; sin objetivo solo indicador; fallos documentales se evalúan aparte.",
+      "limitation": "No contar STARTING/IN_PROGRESS/STOPPING; STOPPED se incluye solo si política lo exige; COMPLETE puede contener fallos.",
+      "apis": "bedrock-agent: ListIngestionJobs; GetIngestionJob",
+      "fields": "ingestionJobSummaries[].ingestionJobId/status/startedAt/updatedAt; ingestionJob.failureReasons",
+      "permissions": "bedrock:ListIngestionJobs; bedrock:GetIngestionJob",
+      "acceptance": "8 COMPLETE, 2 FAILED, 1 STOPPED: 80% con STOPPED separado."
+    },
+    {
+      "measurement_id": "CAL-07-M02",
+      "control_id": "CAL-07",
+      "mode": "base",
+      "name": "Errores documentales por ejecución",
+      "unit": "Job con estadísticas disponibles",
+      "indicator": "Conteo de fallos por job y razón; tasa failed/scanned solo cuando contadores son comparables y scanned > 0; duración aproximada updatedAt−startedAt",
+      "criterion": "No exigir cero fallos sin requisito; informar errores confirmados y repetición; criterio por fuente/criticidad.",
+      "limitation": "Contadores opcionales: ausente no es cero; scanned incluye sin cambios; no sumar como documentos únicos.",
+      "apis": "bedrock-agent: GetIngestionJob",
+      "fields": "ingestionJob.statistics.numberOfDocumentsFailed/numberOfDocumentsScanned/numberOfDocumentsSkipped/numberOfNewDocumentsIndexed/numberOfModifiedDocumentsIndexed; failureReasons",
+      "permissions": "bedrock:GetIngestionJob",
+      "acceptance": "COMPLETE con failed=3: mantener éxito job y mostrar tres fallos; missing estadística: No medido."
+    },
+    {
+      "measurement_id": "SEG-01-M01",
+      "control_id": "SEG-01",
+      "mode": "base",
+      "name": "Cifrado configurado de almacenamiento",
+      "unit": "Bucket fuente y colección AOSS",
+      "indicator": "N unidades de almacenamiento con configuración conforme / N concluyentes; distribución de algoritmos/tipo",
+      "criterion": "Cifrado en reposo exigido, algoritmo según política; SSE-S3 y claves AWS pueden ser válidos; no confundir clave y cifrado.",
+      "limitation": "Cifrado por defecto no acredita objetos históricos; para AOSS priorizar configuración efectiva de colección y no solo regla.",
+      "apis": "s3: GetBucketEncryption(Bucket); aoss: BatchGetCollection(ids), ListSecurityPolicies(type=encryption), GetSecurityPolicy(name,type=encryption)",
+      "fields": "ServerSideEncryptionConfiguration.Rules[].ApplyServerSideEncryptionByDefault.SSEAlgorithm/KMSMasterKeyID; collectionDetails[].kmsKeyArn; securityPolicyDetail.policy (AWSOwnedKey/KmsARN según regla)",
+      "permissions": "s3:GetEncryptionConfiguration; aoss:BatchGetCollection; aoss:ListSecurityPolicies; aoss:GetSecurityPolicy",
+      "acceptance": "SSE-S3 aceptado por política: Cumple de configuración; no implica CMK."
+    },
+    {
+      "measurement_id": "SEG-01-M02",
+      "control_id": "SEG-01",
+      "mode": "opt_in",
+      "name": "Cifrado observado por objeto",
+      "unit": "Objeto/version actual muestreada o inventario existente",
+      "indicator": "N objetos con cifrado conforme / N objetos concluyentes; N muestreados / universo",
+      "criterion": "Comparar algoritmo y clave con política; no extrapolar muestra al universo.",
+      "limitation": "HeadObject concede acceso potencial al contenido; opt-in; no GetObject ni kms:Decrypt.",
+      "apis": "s3: HeadObject(Bucket,Key[,VersionId]); inventario S3 autorizado si existe",
+      "fields": "ServerSideEncryption; SSEKMSKeyId; BucketKeyEnabled; estado de cifrado en inventario existente",
+      "permissions": "s3:GetObject / s3:GetObjectVersion según versión; permisos de lectura inventario si autorizado",
+      "acceptance": "Default KMS con objeto AES256: diferencia observada; no cumple solo si exige KMS."
+    },
+    {
+      "measurement_id": "SEG-02-M01",
+      "control_id": "SEG-02",
+      "mode": "base",
+      "name": "Exigencia de transporte protegido",
+      "unit": "Ruta S3 de origen–ingesta; acceso al vector store",
+      "indicator": "N rutas con protección exigida demostrable / N rutas concluyentes",
+      "criterion": "Evaluar alcance de Deny y condiciones/excepciones; servicio que exige TLS puede cumplir sin política adicional; HTTPS disponible no prueba exigencia.",
+      "limitation": "No hacer prueba activa; evaluar configuración de ruta, no sesión real; política ausente no demuestra que hubo tráfico HTTP.",
+      "apis": "s3: GetBucketPolicy(Bucket); aoss: BatchGetCollection; garantías oficiales TLS de servicio",
+      "fields": "Policy JSON Statement.Effect/Action/Resource/Condition aws:SecureTransport, s3:TlsVersion; collectionDetails[].collectionEndpoint",
+      "permissions": "s3:GetBucketPolicy; aoss:BatchGetCollection",
+      "acceptance": "Deny de HTTP para bucket y objetos aplicables: señal fuerte de exigencia; Deny limitado a recurso distinto: Por revisar."
+    },
+    {
+      "measurement_id": "SEG-03-M01",
+      "control_id": "SEG-03",
+      "mode": "base",
+      "name": "Exposición y bloqueo público S3",
+      "unit": "Bucket fuente y cuenta",
+      "indicator": "Indicadores BPA efectivo (cuenta/bucket), policy pública, ACL aplicable y accesos externos confirmados por bucket",
+      "criterion": "Contrastar frontera de confianza; política pública bloqueada no es acceso efectivo; ACLs irrelevantes si BucketOwnerEnforced; acceso externo autorizado no fallo.",
+      "limitation": "No evaluar todos los access points, ACL de objetos ni SCP; no afirmar exfiltración.",
+      "apis": "s3: GetPublicAccessBlock, GetBucketPolicyStatus, GetBucketPolicy, GetBucketAcl, GetBucketOwnershipControls; s3control: GetPublicAccessBlock(AccountId)",
+      "fields": "PublicAccessBlockConfiguration (4 flags); PolicyStatus.IsPublic; Policy; Grants; OwnershipControls.Rules[].ObjectOwnership",
+      "permissions": "s3:GetBucketPublicAccessBlock; s3:GetAccountPublicAccessBlock; s3:GetBucketPolicyStatus; s3:GetBucketPolicy; s3:GetBucketAcl; s3:GetBucketOwnershipControls",
+      "acceptance": "Policy pública con bloqueo efectivo: riesgo de configuración, no acceso público confirmado."
+    },
+    {
+      "measurement_id": "SEG-03-M02",
+      "control_id": "SEG-03",
+      "mode": "base",
+      "name": "Exposición de red y acceso vectorial",
+      "unit": "Colección e índice AOSS",
+      "indicator": "N endpoints/recursos con frontera conforme / N concluyentes; principals y políticas coincidentes",
+      "criterion": "Resolver patrones y unión de reglas coincidentes; AllowFromPublic no equivale a datos públicos; contrastar acceso de red y de identidad por separado.",
+      "limitation": "No probar conectividad; políticas de datos no bastan sin permisos IAM.",
+      "apis": "aoss: ListSecurityPolicies(type=network), GetSecurityPolicy(name,type=network), ListAccessPolicies(type=data), GetAccessPolicy(name,type=data)",
+      "fields": "securityPolicyDetail.policy: Rules/AllowFromPublic/SourceVPCEs/SourceServices; accessPolicyDetail.policy: Rules/Principal/Permission",
+      "permissions": "aoss:ListSecurityPolicies; aoss:GetSecurityPolicy; aoss:ListAccessPolicies; aoss:GetAccessPolicy",
+      "acceptance": "Reglas privada y pública coincidentes: evaluar pública efectiva; no inferir acceso anónimo."
+    },
+    {
+      "measurement_id": "SEG-04-M01",
+      "control_id": "SEG-04",
+      "mode": "base",
+      "name": "Permisos declarados vs función de datos",
+      "unit": "Rol KB, roles de ingesta explícitos, rol agente si accede a datos",
+      "indicator": "N identidades con exceso confirmado / N identidades concluyentes; enumerar Action/Resource/Condition candidatos y faltantes",
+      "criterion": "Matriz de acciones/ARN requeridos aprobada; evaluar condiciones y denegaciones observables; comodín por sí solo Por revisar.",
+      "limitation": "No reconstrucción completa de permisos efectivos sin SCP, RCP, session policy y demás límites; no usar Simulate como prueba definitiva.",
+      "apis": "bedrock-agent: GetKnowledgeBase, GetAgentVersion; iam: GetRole, ListRolePolicies, GetRolePolicy, ListAttachedRolePolicies, GetPolicy, GetPolicyVersion; reutilizar S3/AOSS/KMS policies",
+      "fields": "knowledgeBase.roleArn; agentVersion.agentResourceRoleArn; Role.AssumeRolePolicyDocument/PermissionsBoundary; PolicyDocument.Statement; Policy.DefaultVersionId",
+      "permissions": "bedrock:GetKnowledgeBase; bedrock:GetAgentVersion; iam:GetRole; iam:ListRolePolicies; iam:GetRolePolicy; iam:ListAttachedRolePolicies; iam:GetPolicy; iam:GetPolicyVersion",
+      "acceptance": "Allow s3:GetObject sobre *: candidato; solo declarar exceso con contexto y límites suficientes."
+    },
+    {
+      "measurement_id": "SEG-06-M01",
+      "control_id": "SEG-06",
+      "mode": "base",
+      "name": "Tipo y estado de clave",
+      "unit": "Asignación recurso–clave de SEG-01 y evidencias derivadas",
+      "indicator": "Distribución por AWS-owned (documentado), AWS-managed, CUSTOMER, SSE-S3/no KMS, desconocido; % asignaciones conformes",
+      "criterion": "Política de custodia y disponibilidad por clase; AWS-managed no es incumplimiento universal; distinguir clave AWS-owned no consultable.",
+      "limitation": "CUSTOMER no prueba custodia externa ni soberanía jurisdiccional; no llamar DescribeKey para clave opaca AWS-owned.",
+      "apis": "kms: DescribeKey(KeyId); S3/AOSS configuración reutilizada",
+      "fields": "KeyMetadata.KeyManager/KeyState/Enabled/Origin/Arn/MultiRegion/MultiRegionConfiguration",
+      "permissions": "kms:DescribeKey; permisos SEG-01",
+      "acceptance": "AWS-managed permitido: Cumple; requisito no definido: Por revisar + oportunidad de mejora contextual."
+    },
+    {
+      "measurement_id": "SEG-06-M02",
+      "control_id": "SEG-06",
+      "mode": "opt_in",
+      "name": "Rotación y autorización criptográfica",
+      "unit": "Clave KMS identificada y consultable",
+      "indicator": "N claves aplicables con política/rotación conforme / N concluyentes por criterio; permisos fuera de política confirmados",
+      "criterion": "Rotación solo si soportada y exigida; evaluar grants/policies frente a roles autorizados; considerar gestión automática AWS.",
+      "limitation": "No kms:Decrypt; sin todos los límites no afirmar permisos efectivos; rotación automática no universal.",
+      "apis": "kms: GetKeyRotationStatus(KeyId), GetKeyPolicy(KeyId,PolicyName=default), ListGrants(KeyId)",
+      "fields": "KeyRotationEnabled/RotationPeriodInDays (si devuelve); Policy JSON; Grants[].GranteePrincipal/Operations/Constraints",
+      "permissions": "kms:GetKeyRotationStatus; kms:GetKeyPolicy; kms:ListGrants",
+      "acceptance": "Clave con rotación no soportada: excluir esa submedición, no marcar fallo; grant ajeno a política comprobada: revisar/remediar."
+    },
+    {
+      "measurement_id": "SEG-07-M01",
+      "control_id": "SEG-07",
+      "mode": "base",
+      "name": "Cobertura configurada de auditoría",
+      "unit": "Par activo–clase de evento (S3 datos, KB datos, administración)",
+      "indicator": "N pares con captura requerida configurada y activa / N concluyentes; distinguir entrega e historial",
+      "criterion": "Comparar clases requeridas, ARN/prefijo, dirección read/write y región. Management no implica data events; selector KB relevante para Retrieve.",
+      "limitation": "No confundir LookupEvents con data events; configuración no demuestra evento observado; sin trail no prueba ausencia de todos los mecanismos.",
+      "apis": "cloudtrail: DescribeTrails(includeShadowTrails), GetTrailStatus(Name), GetEventSelectors(TrailName); opcional ListEventDataStores/GetEventDataStore",
+      "fields": "trailList[].TrailARN/IsMultiRegionTrail/HomeRegion; IsLogging/LatestDeliveryTime/LatestDeliveryError; EventSelectors[].DataResources/IncludeManagementEvents; AdvancedEventSelectors[].FieldSelectors",
+      "permissions": "cloudtrail:DescribeTrails; cloudtrail:GetTrailStatus; cloudtrail:GetEventSelectors; cloudtrail:ListEventDataStores; cloudtrail:GetEventDataStore (opcional)",
+      "acceptance": "Trail activo solo management: cobertura management sí; S3 data no por esa fuente; sin requisito de datos: Por revisar."
+    },
+    {
+      "measurement_id": "SEG-07-M02",
+      "control_id": "SEG-07",
+      "mode": "opt_in",
+      "name": "Salud de entrega de auditoría",
+      "unit": "Trail o canal de auditoría asociado",
+      "indicator": "N destinos con entrega saludable observada / N concluyentes; último estado/error",
+      "criterion": "Error reciente confirmado frente al requisito y actividad esperada; ausencia de actividad no es fallo.",
+      "limitation": "No leer eventos sensibles por defecto; tiempo de entrega no prueba cobertura total.",
+      "apis": "cloudtrail: GetTrailStatus; DescribeTrails; logs: DescribeLogGroups (si destino existente)",
+      "fields": "IsLogging; LatestDeliveryTime/LatestDeliveryError; LatestCloudWatchLogsDeliveryTime/LatestCloudWatchLogsDeliveryError; trailList[].S3BucketName/CloudWatchLogsLogGroupArn",
+      "permissions": "cloudtrail:GetTrailStatus; cloudtrail:DescribeTrails; logs:DescribeLogGroups",
+      "acceptance": "LatestDeliveryError confirmado: hallazgo de entrega; ausencia de timestamp con cero actividad: Por revisar."
+    },
+    {
+      "measurement_id": "CUM-01-M01",
+      "control_id": "CUM-01",
+      "mode": "base",
+      "name": "Clasificación registrada",
+      "unit": "Fuente lógica, KB y derivado relevante",
+      "indicator": "N activos con clasificación válida / N concluyentes; cobertura sobre aplicables",
+      "criterion": "Esquema y atributos de sensibilidad acordados; herencia explícita; no inferir clasificación por nombre.",
+      "limitation": "Clasificación declarada no certifica ausencia de PII; no leer contenido.",
+      "apis": "Reutilizar GetBucketTagging, bedrock/aoss ListTagsForResource; declaración de clasificación autorizada",
+      "fields": "TagSet/tags; esquema y valor de sensibilidad; referencia de registro",
+      "permissions": "Permisos RES-01",
+      "acceptance": "Tag Confidential válido según esquema: cumple registro; esquema no acordado: Por revisar."
+    },
+    {
+      "measurement_id": "CUM-01-M02",
+      "control_id": "CUM-01",
+      "mode": "opt_in",
+      "name": "Hallazgos existentes de datos sensibles",
+      "unit": "Bucket/prefijo RAG cubierto por Macie",
+      "indicator": "N hallazgos sensibles asociados al prefijo; N analizados y cobertura de bucket por separado; discrepancias con clasificación",
+      "criterion": "Contrastar tipo y ubicación del hallazgo con clasificación; ausencia de hallazgos no equivale a ausencia de datos sensibles.",
+      "limitation": "Macie opcional; perfil de bucket no es cobertura de prefijo; no revelar muestras ni crear jobs; minimizar metadatos sensibles.",
+      "apis": "macie2: GetMacieSession, DescribeBuckets, ListFindings(findingCriteria), GetFindings(findingIds), GetResourceProfile(resourceArn) si habilitado",
+      "fields": "status; buckets[].classifiableObjectCount/automatedDiscoveryMonitoringStatus; findings[].resourcesAffected.s3Object.key/s3Bucket.name; classificationDetails.result.sensitiveData; statistics.totalItemsClassified/totalItemsSensitive",
+      "permissions": "macie2:GetMacieSession; macie2:DescribeBuckets; macie2:ListFindings; macie2:GetFindings; macie2:GetResourceProfile",
+      "acceptance": "Hallazgo RUT en prefijo y clasificación pública: revisión de discrepancia; Macie no habilitado: No medido para esta ampliación."
+    },
+    {
+      "measurement_id": "CUM-02-M01",
+      "control_id": "CUM-02",
+      "mode": "base",
+      "name": "Residencia de almacenamiento identificado",
+      "unit": "Bucket, KB (contexto), colección, destinos persistentes conocidos",
+      "indicator": "Inventario de ubicaciones; N pares almacenamiento–región conformes / N concluyentes (KB control-plane solo contexto)",
+      "criterion": "Lista de regiones autorizadas por clase; sin lista Por revisar; evaluar ubicación lógica de almacenamiento, no región física ni inferencia.",
+      "limitation": "ARN KB no prueba almacenamiento de todas las copias ni procesamiento; no incluir región administrativa como dato persistido sin evidencia.",
+      "apis": "s3: HeadBucket/GetBucketLocation; bedrock-agent: GetKnowledgeBase; aoss: BatchGetCollection; logs: DescribeLogGroups si vinculados",
+      "fields": "BucketRegion o LocationConstraint (null=us-east-1; EU=eu-west-1); ARN región/cuenta de KB y colección; logGroups[].arn",
+      "permissions": "s3:ListBucket (HeadBucket); s3:GetBucketLocation; bedrock:GetKnowledgeBase; aoss:BatchGetCollection; logs:DescribeLogGroups",
+      "acceptance": "S3 sa-east-1 y AOSS us-east-1 con solo sa-east-1 permitido: desviación de colección si vínculo verificado."
+    },
+    {
+      "measurement_id": "CUM-02-M02",
+      "control_id": "CUM-02",
+      "mode": "base",
+      "name": "Destinos de replicación configurados",
+      "unit": "Regla de replicación S3 asociada a prefijo",
+      "indicator": "N destinos habilitados aplicables con región conforme / N concluyentes; destinos desconocidos separados",
+      "criterion": "Resolver filtro por prefijo/tag; comparar región destino autorizada; ausencia confirmada de replicación no es infracción de residencia.",
+      "limitation": "Configuración no prueba copia realizada; ARN S3 no contiene región; si destino no accesible, No medido para región.",
+      "apis": "s3: GetBucketReplication(Bucket); HeadBucket/GetBucketLocation del destino si autorizado",
+      "fields": "ReplicationConfiguration.Rules[].Status/Filter/Destination.Bucket/Account/EncryptionConfiguration; región destino resuelta",
+      "permissions": "s3:GetReplicationConfiguration; s3:ListBucket / s3:GetBucketLocation en destino si autorizado",
+      "acceptance": "Destino fuera de política configurado: hallazgo de configuración; no afirmar transferencia observada."
+    },
+    {
+      "measurement_id": "CUM-02-M03",
+      "control_id": "CUM-02",
+      "mode": "opt_in",
+      "name": "Residencia de copias y registros",
+      "unit": "Backup y destinos de logs asociados",
+      "indicator": "N copias/destinos persistentes conocidos conformes / N concluyentes; separar configurado de completado",
+      "criterion": "Lista de regiones por clase; usar ARN y destino real; incluir solo logs con datos pertinentes.",
+      "limitation": "No asumir inventario total cross-account; sin evidencia, cobertura parcial; no evaluar RPO/RTO aquí.",
+      "apis": "backup: ListRecoveryPointsByResource(ResourceArn), DescribeRecoveryPoint(BackupVaultName,RecoveryPointArn), ListCopyJobs(ByResourceArn); CloudTrail DescribeTrails; Config delivery si relacionado",
+      "fields": "RecoveryPoints[].RecoveryPointArn; BackupVaultArn/SourceBackupVaultArn; CopyJobs[].DestinationBackupVaultArn/State; trailList[].S3BucketName; destino y región resueltos",
+      "permissions": "backup:ListRecoveryPointsByResource; backup:DescribeRecoveryPoint; backup:ListCopyJobs; cloudtrail:DescribeTrails; s3:GetBucketLocation; config:DescribeDeliveryChannels (opcional)",
+      "acceptance": "Copia COMPLETED con destino fuera de política: hallazgo de copia; plan solo configurado: hallazgo potencial."
+    },
+    {
+      "measurement_id": "CUM-06-M01",
+      "control_id": "CUM-06",
+      "mode": "base",
+      "name": "Retención y versionado de fuente",
+      "unit": "Par clase–bucket/prefijo y versiones",
+      "indicator": "N pares con regla de conservación conforme / N concluyentes; inventario de expiración y versiones",
+      "criterion": "Plazos min/max, evento de inicio, alcance y excepciones acordados; no exigir expiración a conservación indefinida autorizada.",
+      "limitation": "Regla no prueba ejecución; default Object Lock no acredita retención individual; sin lifecycle no equivale a fallo.",
+      "apis": "s3: GetBucketLifecycleConfiguration(Bucket), GetBucketVersioning(Bucket), GetObjectLockConfiguration(Bucket)",
+      "fields": "Rules[].Status/Filter/Expiration/NoncurrentVersionExpiration/Transitions; Status (versioning); ObjectLockConfiguration.ObjectLockEnabled/Rule.DefaultRetention",
+      "permissions": "s3:GetLifecycleConfiguration; s3:GetBucketVersioning; s3:GetBucketObjectLockConfiguration",
+      "acceptance": "Lifecycle expira antes del mínimo aprobado: no cumple configuración; sin plazo: Por revisar."
+    },
+    {
+      "measurement_id": "CUM-06-M02",
+      "control_id": "CUM-06",
+      "mode": "opt_in",
+      "name": "Retención de copias y evidencias operativas",
+      "unit": "Backup y log group asociados",
+      "indicator": "N pares clase–destino con retención conforme / N concluyentes por tipo",
+      "criterion": "Comparar plazo con política aplicable al dato y excepción; distinguir backups, logs e historial Config.",
+      "limitation": "No certificar eliminación física ni leer datos; no exigir servicio opcional.",
+      "apis": "backup: ListRecoveryPointsByResource, DescribeRecoveryPoint; logs: DescribeLogGroups; config: DescribeRetentionConfigurations si vinculado",
+      "fields": "Lifecycle.DeleteAfterDays/CalculatedLifecycle.DeleteAt; logGroups[].retentionInDays (ausente = no expira); RetentionConfigurations[].RetentionPeriodInDays",
+      "permissions": "backup:ListRecoveryPointsByResource; backup:DescribeRecoveryPoint; logs:DescribeLogGroups; config:DescribeRetentionConfigurations",
+      "acceptance": "Logs sin expiración frente a máximo 90 días aprobado: No cumple configuración; sin grupo aplicable: exclusión."
+    }
+  ]
+}

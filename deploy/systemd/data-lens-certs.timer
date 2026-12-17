@@ -1,0 +1,13 @@
+[Unit]
+Description=Data Lens: renovación periódica del certificado de la IPv4 pública
+
+[Timer]
+# Los certificados de IP duran 6 días y Certbot renueva a la mitad de su vida;
+# comprobar cada 6 horas deja margen para varios reintentos.
+OnCalendar=*-*-* 00/6:00:00
+RandomizedDelaySec=15min
+Persistent=true
+Unit=data-lens-certs.service
+
+[Install]
+WantedBy=timers.target

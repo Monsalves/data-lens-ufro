@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Docker simulado para probar deploy/remote/*.sh sin demonio (solo pruebas).
+
+Mantiene su estado en $FAKE_DIR y registra cada invocación en $FAKE_DIR/calls.log.
+Variables de control: FAKE_FAIL_LOAD=1 (docker load falla), FAKE_ARCH=<arq> (arquitectura
+de las imágenes), FAKE_BAD_RELEASE=<id> (esa versión queda no saludable),
+FAKE_FAIL_UP_RELEASE=<id> (falla al iniciar esa versión). `compose build` termina con
+error 98: la instancia no debe compilar.
+"""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+state = Path(os.environ["FAKE_DIR"])
+state.mkdir(parents=True, exist_ok=True)
+args = sys.argv[1:]
+with (state / "calls.log").open("a") as log:
+    log.write(" ".join(args) + f" [RELEASE={os.environ.get('DATA_LENS_RELEASE', '')}]\n")
+
+
+def read(name, default=""):
+    path = state / name
+    return path.read_text().strip() if path.exists() else default
+
+
+def images():
+    path = state / "images.txt"
+    return [line for line in path.read_text().splitlines() if line] if path.exists() else []
+
+
+def write_images(lines):
+    (state / "images.txt").write_text("\n".join(lines) + ("\n" if lines else ""))
+
+
+def filter_values(key):
+    values = []
+    for index, item in enumerate(args):
+        if item == "--filter" and args[index + 1].startswith(key + "="):
+            values.append(args[index + 1].split("=", 1)[1])
+    return values
+
+
+if args[:2] == ["compose", "version"] or args[:1] == ["info"]:
+    print("5.8.1")
+    sys.exit(0)
+
+if args[:1] == ["compose"]:
+    release = os.environ.get("DATA_LENS_RELEASE", "")
+    if "config" in args:
+        sys.exit(0)
+    if "build" in args:
+        print("la instancia no debe compilar imágenes", file=sys.stderr)
+        sys.exit(98)
+    if "up" in args:
+        if release == os.environ.get("FAKE_FAIL_UP_RELEASE"):
+            sys.exit(1)
+        if not all(f"{n}:{release}" in images() for n in ("data-lens-backend", "data-lens-nginx")):
+            print("image missing", file=sys.stderr)
+            sys.exit(1)
+        (state / "running_release").write_text(release)
+        sys.exit(0)
+    sys.exit(0)
+
+if args[:1] == ["build"]:
+    # Solo lo usa deploy/build_images.sh en el runner.
+    write_images(images() + [args[args.index("--tag") + 1]])
+    sys.exit(0)
+
+if args[:1] == ["save"]:
+    for ref in args[1:]:
+        print(ref)
+    sys.exit(0)
+
+if args[:1] == ["load"]:
+    if os.environ.get("FAKE_FAIL_LOAD") == "1":
+        print("load failed", file=sys.stderr)
+        sys.exit(1)
+    loaded = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]
+    write_images(images() + [ref for ref in loaded if ref not in images()])
+    sys.exit(0)
+
+if args[:1] == ["ps"]:
+    services = [value for value in filter_values("label") if value.startswith("com.docker.compose.service=")]
+    if "-aq" in args and "exited" in " ".join(filter_values("status")):
+        if read("exited"):
+            print(read("exited"))
+        sys.exit(0)
+    running = read("running_release")
+    if "-q" in args and running:
+        for service in services:
+            print("cid-" + service.split("=", 1)[1])
+    elif "-a" in args:
+        print("fake ps")
+    sys.exit(0)
+
+if args[:1] == ["inspect"]:
+    service = args[-1].removeprefix("cid-")
+    running = read("running_release")
+    image = "mongo:7.0" if service == "mongo" else f"data-lens-{service}:{running}"
+    health = "unhealthy" if running == os.environ.get("FAKE_BAD_RELEASE") and service != "mongo" else "healthy"
+    print(f"{image} {health}")
+    sys.exit(0)
+
+if args[:2] == ["image", "ls"]:
+    for line in images() + ["mongo:7.0", "certbot/certbot:v5.12.0"]:
+        print(line)
+    sys.exit(0)
+
+if args[:2] == ["image", "inspect"]:
+    if "--format" in args:
+        template = args[args.index("--format") + 1]
+        ref = args[-1]
+        if ref not in images():
+            sys.exit(1)
+        machine = {"x86_64": "amd64", "aarch64": "arm64"}.get(os.uname().machine, os.uname().machine)
+        print(str(100 * 1048576) if "Size" in template else os.environ.get("FAKE_ARCH", machine))
+        sys.exit(0)
+    sys.exit(0 if all(ref in images() for ref in args[2:] if not ref.startswith("-")) else 1)
+
+if args[:2] == ["image", "rm"]:
+    write_images([ref for ref in images() if ref != args[2]])
+    sys.exit(0)
+
+if args[:2] in (["image", "prune"], ["builder", "prune"]) or args[:2] == ["rm", "-f"]:
+    sys.exit(0)
+
+if args[:1] == ["rm"]:
+    write_text = [line for line in read("exited").split() if line != args[1]]
+    (state / "exited").write_text("\n".join(write_text))
+    sys.exit(0)
+
+if args[:1] in (["exec"], ["logs"]):
+    sys.exit(0)
+
+if args[:1] == ["run"]:
+    mounts = {}
+    for index, item in enumerate(args):
+        if item == "-v":
+            host, container = args[index + 1].split(":", 1)
+            mounts[container.split(":")[0]] = host
+    letsencrypt = Path(mounts["/etc/letsencrypt"])
+    if "certonly" in args:
+        ip = args[args.index("--ip-address") + 1]
+        live = letsencrypt / "live" / ip
+        live.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "6", "-subj", "/CN=fake",
+             "-addext", f"subjectAltName=IP:{ip}", "-keyout", str(live / "privkey.pem"),
+             "-out", str(live / "fullchain.pem")],
+            check=True, capture_output=True)
+    elif "delete" in args:
+        name = args[args.index("--cert-name") + 1]
+        subprocess.run(["rm", "-rf", str(letsencrypt / "live" / name)], check=True)
+    sys.exit(0)
+
+print("fake docker: comando no soportado: " + " ".join(args), file=sys.stderr)
+sys.exit(97)

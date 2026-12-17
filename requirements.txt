@@ -1,0 +1,26 @@
+# Entorno comprobado con Python 3.14.10 en Linux.
+boto3==1.44.9
+botocore==1.44.12
+jmespath==1.1.0
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.4
+PyYAML==6.0.4
+s3transfer==0.19.3
+six==1.17.0
+urllib3==2.8.0
+
+# API local I2 y cliente HTTP para pruebas.
+fastapi==0.165.0
+pydantic==2.14.4
+uvicorn==0.55.0
+httpx==0.29.0
+PyJWT[crypto]==2.15.1
+
+# Persistencia local I3.
+pymongo==4.20.2
+
+# Orquestación de recomendaciones con Bedrock Converse.
+strands-agents==1.69.0
+opentelemetry-api==1.46.1
+mcp==2.3.0
+httpx2==2.18.1

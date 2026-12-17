@@ -1,0 +1,291 @@
+/*
+ * Coherencia visual del espacio de recomendaciones con IA y de la consola de
+ * seguimiento de ejecución. Se importa después de wizard-refresh.css dentro de
+ * la capa data-lens para reutilizar los tokens y la forma del asistente.
+ */
+
+/* ---------- Cabecera de los flujos dentro de la página ---------- */
+.nw-root.app-workflow .nw-full-header {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  min-height: 0; padding: 0 0 14px;
+  background: transparent; border-bottom: 1px solid var(--nw-border);
+  color: var(--nw-ink);
+}
+.nw-root.app-workflow .nw-full-brand { flex: 1 1 auto; gap: 0; min-width: 0; }
+.nw-root.app-workflow .nw-full-brand img,
+.nw-root.app-workflow .nw-brand-name,
+.nw-root.app-workflow .nw-brand-sep { display: none; }
+.nw-root.app-workflow .nw-full-header h1 {
+  color: var(--nw-ink); font-size: 24px; line-height: 1.25;
+  letter-spacing: -.015em; font-weight: 700; white-space: normal; overflow: visible;
+}
+.nw-root.app-workflow .nw-full-context { margin-left: auto; display: grid; gap: 1px; text-align: right; }
+.nw-root.app-workflow .nw-full-context b { color: var(--nw-ink); }
+.nw-root.app-workflow .nw-full-context small { color: var(--nw-muted); }
+.nw-root.app-workflow .nw-full-header button {
+  min-height: 36px; padding: 4px 16px; border-radius: 20px;
+  background: #fff; border: 1px solid var(--nw-border-strong); color: var(--nw-ink);
+  font-size: 13px; font-weight: 600;
+}
+.nw-root.app-workflow .nw-full-header button:hover:not(:disabled) {
+  background: var(--nw-blue-tint); border-color: var(--nw-blue); color: var(--nw-blue-hover);
+}
+
+/* Botones y enlaces de acción del espacio de recomendaciones. */
+.nw-root.app-workflow .nw-footer button,
+.rec-control-actions button,
+.rec-control-actions a,
+.app-action,
+summary.app-action { border-radius: 20px; }
+
+/* ---------- Progreso y contexto de la ejecución ---------- */
+.nw-root .workflow-progress {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px; margin: 14px 0 16px;
+}
+.nw-root .workflow-progress li {
+  min-height: 52px; padding: 10px 12px; gap: 9px;
+  border: 1px solid var(--nw-border); border-bottom: 3px solid #e7edf4;
+  border-radius: 8px; background: #fff;
+  color: var(--nw-muted); font-size: 12.5px; font-weight: 600;
+}
+.nw-root .workflow-progress li > span {
+  width: 28px; height: 28px; border-radius: 4px;
+  background: #edf1f6; color: #4e6074; font-size: 12px; font-weight: 700;
+}
+.nw-root .workflow-progress li[aria-current="step"] {
+  background: var(--nw-blue-tint); border-color: var(--nw-border);
+  border-bottom-color: var(--nw-blue); color: #075aaa;
+}
+.nw-root .workflow-progress li[aria-current="step"] > span { background: var(--nw-blue); color: #fff; }
+.nw-root .workflow-progress li.done { color: #2f4a66; border-bottom-color: #8cbfe8; }
+.nw-root .workflow-progress li.done > span { background: var(--nw-blue-tint); color: var(--nw-blue); }
+
+.nw-root .run-snapshot {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 24px; padding: 10px 0 12px;
+  border: 0; border-top: 1px solid var(--nw-border); border-bottom: 1px solid var(--nw-border);
+  border-radius: 0; background: transparent;
+}
+.nw-root .run-snapshot span { color: var(--nw-muted); font-size: 12px; }
+.nw-root .run-snapshot b { color: var(--nw-ink); font-size: 13px; font-weight: 600; }
+
+/* ---------- Configuración de la ejecución con IA ---------- */
+.nw-root .nw-option-panel {
+  border-color: var(--nw-border); border-radius: 0 0 8px 8px;
+  background: var(--nw-surface-subtle);
+}
+.nw-root .inference-form label,
+.nw-root .nw-rec-config label { color: var(--nw-ink); font-size: 12.5px; font-weight: 600; }
+.nw-root .execution-settings {
+  margin: 0; border: 1px solid var(--nw-border); border-radius: 8px;
+  background: #fff; color: var(--nw-ink);
+}
+.nw-root .execution-settings [class*="header-text"] {
+  font-size: 15px; line-height: 1.35; font-weight: 700; color: var(--nw-ink);
+}
+.nw-root .execution-settings-inner {
+  border-top: 1px solid var(--nw-border); padding: 16px;
+  display: grid; gap: 12px; font-size: 13px;
+}
+.nw-root .execution-fields { gap: 12px 16px; }
+.nw-root .execution-limit-summary {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px; margin-top: 4px;
+}
+.nw-root .execution-limit-summary > b { grid-column: 1 / -1; font-size: 13px; }
+.nw-root .execution-limit-summary > div {
+  padding: 10px 12px; border: 1px solid #e3e9f0; border-radius: 8px;
+  background: var(--nw-surface-subtle); min-width: 0;
+}
+.nw-root .execution-limit-summary > div > b {
+  display: block; font-size: 12.5px; color: var(--nw-ink); margin-bottom: 3px;
+}
+.nw-root .execution-limit-summary > div > small {
+  display: block; color: var(--nw-muted); font-size: 12px; line-height: 1.45;
+}
+.nw-root .execution-limit-summary > div a {
+  display: inline-block; margin-top: 4px; color: var(--nw-blue); font-size: 12px;
+}
+.nw-root .execution-limit-summary > small {
+  grid-column: 1 / -1; color: var(--nw-muted); font-size: 12px; line-height: 1.45;
+}
+.nw-root .execution-warning {
+  margin: 0; padding: 10px 12px;
+  border: 1px solid #e6c98f; border-left: 3px solid #b7791f; border-radius: 4px;
+  background: #fff9ed; color: #6a4b12; font-size: 12.5px; line-height: 1.5;
+}
+
+/* ---------- Consola de seguimiento de ejecución ---------- */
+.nw-root .execution-monitor {
+  margin-top: 0; padding: 18px 20px;
+  border: 1px solid var(--nw-border); border-radius: 8px;
+  background: #fff; color: var(--nw-ink);
+}
+.nw-root .execution-monitor-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.nw-root .execution-monitor-header > div:first-child { min-width: 0; flex: 1 1 280px; }
+.nw-root .execution-monitor-header h3 {
+  display: block; margin: 6px 0 2px;
+  font-size: 17px; line-height: 1.35; font-weight: 700; color: var(--nw-ink);
+}
+.nw-root .execution-monitor-header p {
+  margin: 0; font-size: 12px; line-height: 1.5; color: var(--nw-muted);
+}
+.nw-root .execution-monitor-actions {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 8px; flex-wrap: wrap;
+}
+.nw-root .execution-monitor-actions > small { flex-basis: 100%; font-size: 12px; color: var(--nw-muted); }
+.nw-root .execution-monitor-actions code { font-size: 12px; overflow-wrap: anywhere; }
+.nw-root .execution-monitor [class*="awsui_button"] { border-radius: 20px; }
+
+.nw-root .execution-counters {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px 0; margin: 16px 0 0; padding: 12px 0;
+  border-top: 1px solid var(--nw-border); border-bottom: 1px solid var(--nw-border);
+}
+.nw-root .execution-counters > div {
+  min-width: 0; padding: 0 14px;
+  border: 0; border-left: 1px solid #e3e9f0; border-radius: 0; background: transparent;
+}
+.nw-root .execution-counters > div:first-child { padding-left: 0; border-left: 0; }
+.nw-root .execution-counters small {
+  display: block; font-size: 12px; line-height: 1.35; color: var(--nw-muted);
+}
+.nw-root .execution-counters b {
+  display: block; font-size: 18px; line-height: 1.35; font-weight: 600;
+  color: var(--nw-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+
+.nw-root .execution-monitor details { margin-top: 12px; font-size: 13px; }
+.nw-root .execution-monitor details > summary {
+  cursor: pointer; font-size: 13px; font-weight: 600; color: var(--nw-ink);
+}
+.nw-root .execution-monitor details > summary:hover { color: var(--nw-blue-hover); }
+.nw-root .execution-monitor details pre {
+  margin: 10px 0 0; padding: 12px; max-height: 260px; overflow: auto;
+  border: 1px solid var(--nw-border); border-radius: 4px;
+  background: var(--nw-surface-subtle); color: var(--nw-ink);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.nw-root .execution-monitor details > p { margin: 8px 0 0; font-size: 12.5px; color: var(--nw-muted); }
+
+.nw-root .execution-event-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+  padding: 12px 0 10px; margin-top: 10px; border-bottom: 1px solid var(--nw-border);
+}
+.nw-root .execution-event-heading b {
+  display: block; font-size: 15px; line-height: 1.35; font-weight: 700; color: var(--nw-ink);
+}
+.nw-root .execution-event-heading small {
+  display: block; margin-top: 2px; font-size: 12px; color: var(--nw-muted);
+}
+.nw-root .execution-event-heading button.link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; background: transparent; border: 0; padding: 4px 8px; border-radius: 20px;
+  color: var(--nw-blue); font-size: 13px; font-weight: 600;
+}
+.nw-root .execution-event-heading button.link:hover:not(:disabled) {
+  background: var(--nw-blue-tint); color: var(--nw-blue-hover); text-decoration: none;
+}
+
+.nw-root .execution-event-pagination {
+  align-items: center; justify-content: flex-start; gap: 8px;
+  padding: 12px 0; margin-top: 0; border-bottom: 1px solid var(--nw-border);
+}
+.nw-root .execution-event-pagination label {
+  display: flex; flex-direction: row; align-items: center; gap: 8px;
+  margin-right: 4px; font-size: 12px; font-weight: 600; color: var(--nw-muted);
+}
+.nw-root .execution-event-pagination input { width: 7ch; min-width: 0; }
+.nw-root .execution-event-pagination [class*="awsui_button"] { min-height: 32px; font-size: 12.5px; }
+
+.nw-root .execution-monitor > p { margin: 10px 0 0; font-size: 12px; color: var(--nw-muted); }
+.nw-root .execution-monitor > [class*="awsui_alert"] { margin-top: 12px; }
+.nw-root .execution-monitor .recommendation-trace {
+  margin: 12px 0 0; border-color: var(--nw-border); border-radius: 8px;
+  background: var(--nw-surface-subtle); font-size: 12px;
+}
+
+.nw-root .execution-events { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow: auto; }
+.nw-root .execution-events li {
+  display: grid; grid-template-columns: 50px 8px minmax(0, 1fr); gap: 12px;
+  padding: 11px 2px; align-items: start; border-bottom: 1px solid #e3e9f0;
+}
+.nw-root .execution-events li:last-child { border-bottom: 0; }
+.nw-root .execution-events time {
+  margin-top: 1px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--nw-muted);
+}
+.nw-root .execution-event-dot { margin-top: 5px; }
+.nw-root .execution-event-category {
+  display: block; font-size: 12px; font-weight: 600; line-height: 1.35;
+  letter-spacing: .03em; text-transform: uppercase; color: var(--nw-muted);
+}
+.nw-root .execution-events li b {
+  display: block; margin: 2px 0 0; font-size: 13px; line-height: 1.4;
+  font-weight: 600; color: var(--nw-ink);
+}
+.nw-root .execution-events li p {
+  margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: var(--nw-muted);
+}
+.nw-root .execution-events li a {
+  display: inline-block; margin-top: 3px; color: var(--nw-blue);
+  font-size: 12px; overflow-wrap: anywhere;
+}
+.nw-root .execution-events li a:hover { text-decoration: underline; }
+
+.nw-root .execution-monitor-footer {
+  margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--nw-border);
+  color: var(--nw-muted); font-size: 12px; line-height: 1.5;
+}
+.nw-root .execution-monitor-footer small { font-size: 12px; color: var(--nw-muted); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .nw-root .execution-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+  .nw-root .execution-counters > div { padding-left: 12px; border-left: 1px solid #e3e9f0; }
+  .nw-root .execution-counters > div:nth-child(3n+1) { padding-left: 0; border-left: 0; }
+  .nw-root .execution-limit-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .nw-root .run-snapshot { grid-template-columns: 1fr; }
+  .nw-root .workflow-progress { gap: 6px; }
+  .nw-root .workflow-progress li {
+    flex-direction: column; align-items: flex-start; gap: 5px;
+    padding: 8px 8px; font-size: 12px;
+  }
+  .nw-root .workflow-progress li > span { width: 24px; height: 24px; }
+}
+
+@media (max-width: 700px) {
+  .nw-root.app-workflow .nw-full-header { padding: 0 0 12px; gap: 8px; }
+  .nw-root.app-workflow .nw-full-header h1 { font-size: 21px; }
+  .nw-root.app-workflow .nw-full-context {
+    order: 3; flex: 1 1 100%; margin-left: 0; text-align: left;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+  }
+  .nw-root.app-workflow .nw-full-context b,
+  .nw-root.app-workflow .nw-full-context small { font-size: 12px; }
+  .nw-root.app-workflow .nw-full-header button { min-height: 40px; }
+  .nw-root .execution-monitor { padding: 14px; }
+  .nw-root .execution-monitor-actions { justify-content: flex-start; width: 100%; }
+  .nw-root .execution-monitor [class*="awsui_button"] { min-height: 40px; }
+  .nw-root .execution-event-heading button.link { min-height: 40px; }
+  .nw-root .execution-event-pagination label { flex: 1 1 100%; }
+}
+
+@media (max-width: 560px) {
+  .nw-root .execution-monitor { padding: 14px; }
+  .nw-root .execution-counters { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .nw-root .execution-counters > div { border-left: 1px solid #e3e9f0; padding-left: 10px; }
+  .nw-root .execution-counters > div:nth-child(3n+1) { border-left: 1px solid #e3e9f0; padding-left: 10px; }
+  .nw-root .execution-counters > div:nth-child(2n+1) { border-left: 0; padding-left: 0; }
+  .nw-root .execution-limit-summary { grid-template-columns: 1fr; }
+  .nw-root .execution-events li { grid-template-columns: 46px 8px minmax(0, 1fr); gap: 10px; }
+}

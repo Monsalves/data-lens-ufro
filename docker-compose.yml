@@ -1,0 +1,132 @@
+# Data Lens en un único host Linux: Nginx (React + proxy /api/*), FastAPI y
+# MongoDB autenticado. Lo opera deploy/remote/apply.sh con
+#   docker compose --env-file /opt/data-lens/config/compose.env ...
+# Las imágenes de backend y Nginx NO se construyen en la instancia: las compila
+# GitHub Actions (deploy/build_images.sh) y apply.sh las carga con `docker load`.
+# DATA_LENS_RELEASE las etiqueta por commit para poder volver a la versión
+# anterior sin reconstruir. Ver deploy/README.md.
+name: data-lens
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    # Caché de WiredTiger acotada (mínimo admitido): la instancia tiene 2 GB de RAM.
+    command: ["mongod", "--auth", "--bind_ip_all", "--quiet", "--wiredTigerCacheSizeGB", "0.25"]
+    stop_grace_period: 60s
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${DATA_LENS_MONGO_ROOT_USER:?define DATA_LENS_MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${DATA_LENS_MONGO_ROOT_PASSWORD:?define DATA_LENS_MONGO_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: ${DATA_LENS_MONGO_DATABASE:-data_lens}
+      DATA_LENS_MONGO_DATABASE: ${DATA_LENS_MONGO_DATABASE:-data_lens}
+      DATA_LENS_MONGO_APP_USER: ${DATA_LENS_MONGO_APP_USER:?define DATA_LENS_MONGO_APP_USER}
+      DATA_LENS_MONGO_APP_PASSWORD: ${DATA_LENS_MONGO_APP_PASSWORD:?define DATA_LENS_MONGO_APP_PASSWORD}
+    volumes:
+      # Rutas estables (no dependen de la versión): así Compose no recrea MongoDB
+      # en cada despliegue y los datos sobreviven a cualquier actualización.
+      - ${DATA_LENS_MONGO_DATA_DIR:-./.data-lens-deploy/mongo}:/data/db
+      - ${DATA_LENS_MONGO_INIT_DIR:-./deploy/mongo}/init-app-user.js:/docker-entrypoint-initdb.d/init-app-user.js:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'const d=db.getSiblingDB(process.env.DATA_LENS_MONGO_DATABASE||\"data_lens\"); if (d.auth(process.env.DATA_LENS_MONGO_APP_USER, process.env.DATA_LENS_MONGO_APP_PASSWORD).ok !== 1 || d.runCommand({ping:1}).ok !== 1) quit(1)'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  backend:
+    image: data-lens-backend:${DATA_LENS_RELEASE:?define DATA_LENS_RELEASE}
+    # Cargada con `docker load`; si falta, falla en vez de intentar descargarla.
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
+    read_only: true
+    # uvx creates and executes a virtual environment under UV_CACHE_DIR.
+    tmpfs:
+      - /tmp:rw,exec,nosuid,nodev,size=256m
+    environment:
+      - DATA_LENS_MODE=production
+      # Acceso por IPv4 pública: el Host y el Origin del navegador son la IP.
+      - DATA_LENS_ORIGIN_HOST=${DATA_LENS_PUBLIC_IPV4:?define DATA_LENS_PUBLIC_IPV4}
+      - DATA_LENS_PUBLIC_ORIGIN=https://${DATA_LENS_PUBLIC_IPV4:?define DATA_LENS_PUBLIC_IPV4}
+      - DATA_LENS_COGNITO_USER_POOL_ID=${DATA_LENS_COGNITO_USER_POOL_ID:?define DATA_LENS_COGNITO_USER_POOL_ID}
+      - DATA_LENS_COGNITO_CLIENT_ID=${DATA_LENS_COGNITO_CLIENT_ID:?define DATA_LENS_COGNITO_CLIENT_ID}
+      - DATA_LENS_COGNITO_GROUP=${DATA_LENS_COGNITO_GROUP:?define DATA_LENS_COGNITO_GROUP}
+      - DATA_LENS_MONGO_URI=mongodb://${DATA_LENS_MONGO_APP_USER:?define DATA_LENS_MONGO_APP_USER}:${DATA_LENS_MONGO_APP_PASSWORD:?define DATA_LENS_MONGO_APP_PASSWORD}@mongo:27017/${DATA_LENS_MONGO_DATABASE:-data_lens}?authSource=${DATA_LENS_MONGO_DATABASE:-data_lens}
+      - DATA_LENS_MONGO_DATABASE=${DATA_LENS_MONGO_DATABASE:-data_lens}
+      # Bedrock se invoca con el rol IAM de la instancia (IMDSv2), sin claves estáticas.
+      - DATA_LENS_BEDROCK_CREDENTIAL_SOURCE=default_chain
+      - DATA_LENS_BEDROCK_INFERENCE_REGION=${DATA_LENS_BEDROCK_INFERENCE_REGION:?define DATA_LENS_BEDROCK_INFERENCE_REGION}
+      - DATA_LENS_BEDROCK_MODEL_ID=${DATA_LENS_BEDROCK_MODEL_ID:?define DATA_LENS_BEDROCK_MODEL_ID}
+      - DATA_LENS_BEDROCK_ROLE_ARN=${DATA_LENS_BEDROCK_ROLE_ARN:?define DATA_LENS_BEDROCK_ROLE_ARN}
+      - DATA_LENS_BEDROCK_ALLOWED_MODELS=${DATA_LENS_BEDROCK_ALLOWED_MODELS:?define DATA_LENS_BEDROCK_ALLOWED_MODELS}
+      - DATA_LENS_INFERENCE_MAX_ACTIVE_RUNS=${DATA_LENS_INFERENCE_MAX_ACTIVE_RUNS:-2}
+      - DATA_LENS_DOCUMENTATION_MCP_STDIO=${DATA_LENS_DOCUMENTATION_MCP_STDIO:-default}
+      - DATA_LENS_CONNECTION_TTL_SECONDS=${DATA_LENS_CONNECTION_TTL_SECONDS:-3600}
+      - DATA_LENS_INFERENCE_LIMITS_JSON
+    networks:
+      - edge
+      - internal
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.create_connection(('127.0.0.1',8000),2); s.close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  nginx:
+    image: data-lens-nginx:${DATA_LENS_RELEASE:?define DATA_LENS_RELEASE}
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    ports:
+      - "${DATA_LENS_EDGE_BIND:-0.0.0.0}:80:80"
+      - "${DATA_LENS_EDGE_BIND:-0.0.0.0}:443:443"
+    environment:
+      DATA_LENS_PUBLIC_IPV4: ${DATA_LENS_PUBLIC_IPV4:?define DATA_LENS_PUBLIC_IPV4}
+      DATA_LENS_COGNITO_DOMAIN: ${DATA_LENS_COGNITO_DOMAIN:?define DATA_LENS_COGNITO_DOMAIN}
+      # Solo se sustituyen las variables DATA_LENS_* en las plantillas de Nginx.
+      NGINX_ENVSUBST_FILTER: ^DATA_LENS_
+    volumes:
+      # El certificado (placeholder o Let's Encrypt) lo instala deploy/remote/certs.sh.
+      - ${DATA_LENS_TLS_DIR:-./deploy/tls}:/etc/nginx/tls:ro
+      - ${DATA_LENS_ACME_WEBROOT:-./deploy/acme}:/var/www/acme:ro
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/nginx-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+networks:
+  edge:
+  internal:
+    internal: true

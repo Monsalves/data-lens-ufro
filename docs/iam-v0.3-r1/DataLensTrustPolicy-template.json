@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "ARN_IAM_DEL_USUARIO_O_ROL_OPERADOR"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}

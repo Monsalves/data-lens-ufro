@@ -1,0 +1,63 @@
+{
+  "estado": "candidatas sin integrar",
+  "fecha": "2026-12-11",
+  "base": "c5ed9d0ddb81bbb8415d69b835c1a35ebf49d608",
+  "motor": "strands-native-1.0.2",
+  "sdk": "strands-agents==1.69.0",
+  "prompt": "mcp-prompt-3.1",
+  "contexto": "context-1.0",
+  "salida": "mcp-output-1.1",
+  "xml_bytes": 1984,
+  "tool_spec_bytes": 380,
+  "archivos": [
+    {
+      "name": "bedrock-knowledge-bases",
+      "archivo": "skills/bedrock-knowledge-bases/SKILL.md",
+      "bytes": 2626,
+      "sha256": "99f3aead2e4270161bb1ef77b404d1e412d33ecec409d735bfad91896a91c6f7",
+      "activacion_bytes": 2354
+    },
+    {
+      "name": "data-governance",
+      "archivo": "skills/data-governance/SKILL.md",
+      "bytes": 2047,
+      "sha256": "fa0df44d03ffc93b3562fa4932d4ac10abd629c62c8ba7010b269681d9c99f3b",
+      "activacion_bytes": 1802
+    },
+    {
+      "name": "diagnostic-investigation",
+      "archivo": "skills/diagnostic-investigation/SKILL.md",
+      "bytes": 2415,
+      "sha256": "0c990e41200ceab9cd2c9acd3c23467fa13e445d338e09401a657964745e2bb3",
+      "activacion_bytes": 2185
+    },
+    {
+      "name": "identity-and-access",
+      "archivo": "skills/identity-and-access/SKILL.md",
+      "bytes": 2126,
+      "sha256": "48a6caf6a5b3f173decfba20ce7abee18dbaac665f235069686e52a782f060a3",
+      "activacion_bytes": 1863
+    },
+    {
+      "name": "observability-and-auditing",
+      "archivo": "skills/observability-and-auditing/SKILL.md",
+      "bytes": 2336,
+      "sha256": "bdacf77c2096dfe27d13da30f2e834c2a7eea452b05516683717f9d12653db68",
+      "activacion_bytes": 2082
+    },
+    {
+      "name": "storage-and-data-protection",
+      "archivo": "skills/storage-and-data-protection/SKILL.md",
+      "bytes": 2219,
+      "sha256": "31831f435937ef0ea3d8acccda7825c16709139540e101d0926b79428631180b",
+      "activacion_bytes": 1970
+    },
+    {
+      "name": "vector-storage",
+      "archivo": "skills/vector-storage/SKILL.md",
+      "bytes": 2063,
+      "sha256": "7f7f17d7766df5e8afbca38f408638785faac90d17363af309a89be19a6ab2e4",
+      "activacion_bytes": 1826
+    }
+  ]
+}

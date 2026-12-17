@@ -1,0 +1,214 @@
+name: Desplegar Data Lens en Linux (SSH)
+
+# Despliegue monolítico sobre una instancia Linux creada a mano: Nginx + FastAPI +
+# MongoDB con Docker Compose. GitHub Actions ejecuta las pruebas, COMPILA las imágenes
+# Docker (la instancia, de 2 GB de RAM, no compila nada), transfiere el commit exacto y
+# las imágenes por SCP y ordena el despliegue por SSH; la instancia las carga con
+# `docker load`. No crea ni modifica recursos AWS, no usa credenciales AWS y no usa
+# registros de contenedores. Guía de configuración: deploy/README.md.
+#
+# Activación (todas desactivadas por defecto; las variables son del REPOSITORIO):
+#   - Pruebas en feature/deployment-aws: cada push a esa rama despliega solo si
+#     DATA_LENS_TEST_DEPLOY=true. No requiere que el archivo esté en main.
+#   - Automática desde main: cada push a main despliega solo si
+#     DATA_LENS_AUTO_DEPLOY=true.
+#   - Manual ("Run workflow" o `gh workflow run deploy-linux.yml --ref <rama>`), desde
+#     feature/deployment-aws o main. GitHub solo la ofrece cuando el archivo existe en la
+#     rama por defecto (main).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feature/deployment-aws]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Pruebas
+    if: >-
+      (github.event_name == 'workflow_dispatch'
+        && (github.ref == 'refs/heads/feature/deployment-aws' || github.ref == 'refs/heads/main'))
+      || (github.event_name == 'push'
+        && ((github.ref == 'refs/heads/main' && vars.DATA_LENS_AUTO_DEPLOY == 'true')
+          || (github.ref == 'refs/heads/feature/deployment-aws' && vars.DATA_LENS_TEST_DEPLOY == 'true')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Instalar dependencias de Python
+        run: python -m pip install -r requirements.txt
+      - name: Pruebas del backend y del despliegue
+        run: |
+          cp -n config.example.yaml config.yaml
+          python -m unittest discover -s tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend-v4/package-lock.json
+      - name: Pruebas y compilación del frontend
+        run: |
+          npm ci --prefix frontend-v4
+          npm test --prefix frontend-v4
+          npm run build --prefix frontend-v4
+
+  deploy:
+    name: Desplegar
+    needs: test
+    # Un runner propio con IP fija permite restringir el puerto 22 (deploy/CONFIGURACION.md).
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    # Las variables y secretos del destino viven en el entorno "production"
+    # (Settings > Environments). Allí se puede exigir aprobación y limitar las ramas.
+    environment: production
+    # Un solo despliegue a la vez; los demás esperan (no se cancela uno en curso).
+    concurrency:
+      group: data-lens-production-deploy
+      cancel-in-progress: false
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Validar los ajustes de despliegue
+        env:
+          DATA_LENS_PUBLIC_IPV4: ${{ vars.DATA_LENS_PUBLIC_IPV4 }}
+          DATA_LENS_COGNITO_USER_POOL_ID: ${{ vars.DATA_LENS_COGNITO_USER_POOL_ID }}
+          DATA_LENS_COGNITO_CLIENT_ID: ${{ vars.DATA_LENS_COGNITO_CLIENT_ID }}
+          DATA_LENS_COGNITO_DOMAIN: ${{ vars.DATA_LENS_COGNITO_DOMAIN }}
+          DATA_LENS_COGNITO_GROUP: ${{ vars.DATA_LENS_COGNITO_GROUP }}
+          DATA_LENS_BEDROCK_INFERENCE_REGION: ${{ vars.DATA_LENS_BEDROCK_INFERENCE_REGION }}
+          DATA_LENS_BEDROCK_MODEL_ID: ${{ vars.DATA_LENS_BEDROCK_MODEL_ID }}
+          DATA_LENS_BEDROCK_ROLE_ARN: ${{ vars.DATA_LENS_BEDROCK_ROLE_ARN }}
+          DATA_LENS_BEDROCK_ALLOWED_MODELS: ${{ vars.DATA_LENS_BEDROCK_ALLOWED_MODELS }}
+          DATA_LENS_COGNITO_SCOPE: ${{ vars.DATA_LENS_COGNITO_SCOPE }}
+          DATA_LENS_INFERENCE_MAX_ACTIVE_RUNS: ${{ vars.DATA_LENS_INFERENCE_MAX_ACTIVE_RUNS }}
+          DATA_LENS_INFERENCE_LIMITS_JSON: ${{ vars.DATA_LENS_INFERENCE_LIMITS_JSON }}
+          DATA_LENS_CONNECTION_TTL_SECONDS: ${{ vars.DATA_LENS_CONNECTION_TTL_SECONDS }}
+          DATA_LENS_LETSENCRYPT_EMAIL: ${{ vars.DATA_LENS_LETSENCRYPT_EMAIL }}
+          DATA_LENS_LETSENCRYPT_STAGING: ${{ vars.DATA_LENS_LETSENCRYPT_STAGING }}
+          DATA_LENS_REQUIRE_DATA_MOUNT: ${{ vars.DATA_LENS_REQUIRE_DATA_MOUNT }}
+        run: |
+          set -euo pipefail
+          # Rutas temporales compartidas con los pasos siguientes.
+          {
+            echo "SSH_DIR=$RUNNER_TEMP/ssh"
+            echo "PACKAGE_DIR=$RUNNER_TEMP/package"
+          } >> "$GITHUB_ENV"
+          PACKAGE_DIR="$RUNNER_TEMP/package"
+          install -d -m 700 "$PACKAGE_DIR"
+          python3 deploy/render_env.py --output "$PACKAGE_DIR/deploy.env"
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$ ]] \
+            || { echo "::error::DEPLOY_HOST falta o no es un nombre de host o IPv4 válido."; exit 1; }
+          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] \
+            || { echo "::error::DEPLOY_USER falta o no es un usuario Linux válido."; exit 1; }
+          if ! [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] || (( 10#$DEPLOY_PORT < 1 || 10#$DEPLOY_PORT > 65535 )); then
+            echo "::error::DEPLOY_PORT no es un puerto válido."
+            exit 1
+          fi
+
+      - name: Empaquetar el commit exacto
+        run: |
+          set -euo pipefail
+          git archive --format=tar.gz --output="$PACKAGE_DIR/release.tar.gz" "$GITHUB_SHA"
+
+      # Las imágenes se compilan aquí, no en la instancia. El script (deploy/build_images.sh)
+      # etiqueta data-lens-backend y data-lens-nginx con los 12 primeros caracteres del
+      # commit y las guarda en images.tar.gz.
+      - name: Construir y empaquetar las imágenes Docker
+        run: bash deploy/build_images.sh "$GITHUB_SHA" "$PACKAGE_DIR/deploy.env" "$PACKAGE_DIR"
+
+      - name: Sumas de verificación del paquete
+        run: |
+          set -euo pipefail
+          cd "$PACKAGE_DIR"
+          sha256sum release.tar.gz images.tar.gz > release.sha256
+          cat release.sha256
+
+      - name: Preparar SSH (clave dedicada y servidor verificado)
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_HOST_KEY: ${{ vars.DEPLOY_SSH_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          [[ -n "$DEPLOY_SSH_KEY" ]] || { echo "::error::Falta el secreto DEPLOY_SSH_KEY."; exit 1; }
+          # Clave pública del servidor (tipo y base64), fijada de antemano: acepta una línea de known_hosts o el archivo .pub del host.
+          host_key=$(printf '%s\n' "$DEPLOY_SSH_HOST_KEY" \
+            | awk '{for (i = 1; i < NF; i++) if ($i ~ /^(ssh-|ecdsa-sha2-)/) {print $i, $(i + 1); exit}}')
+          [[ -n "$host_key" ]] \
+            || { echo "::error::Falta DEPLOY_SSH_HOST_KEY (clave pública del servidor SSH)."; exit 1; }
+          install -d -m 700 "$SSH_DIR"
+          (umask 077 && printf '%s\n' "$DEPLOY_SSH_KEY" > "$SSH_DIR/id_deploy")
+          ssh-keygen -y -f "$SSH_DIR/id_deploy" > /dev/null \
+            || { echo "::error::DEPLOY_SSH_KEY no es una clave privada SSH válida."; exit 1; }
+          printf 'data-lens-target %s\n' "$host_key" > "$SSH_DIR/known_hosts"
+          cat > "$SSH_DIR/config" <<EOF
+          Host data-lens-target
+            HostName $DEPLOY_HOST
+            Port $DEPLOY_PORT
+            User $DEPLOY_USER
+            HostKeyAlias data-lens-target
+            IdentityFile $SSH_DIR/id_deploy
+            IdentitiesOnly yes
+            UserKnownHostsFile $SSH_DIR/known_hosts
+            GlobalKnownHostsFile /dev/null
+            StrictHostKeyChecking yes
+            BatchMode yes
+            ForwardAgent no
+            ForwardX11 no
+            ConnectTimeout 20
+            ServerAliveInterval 30
+            ServerAliveCountMax 10
+          EOF
+          # Falla si la clave del servidor no coincide con la fijada.
+          ssh -F "$SSH_DIR/config" data-lens-target 'echo "Conexión SSH verificada con $(hostname)"'
+
+      - name: Transferir el código y las imágenes (SCP)
+        run: |
+          set -euo pipefail
+          ssh -F "$SSH_DIR/config" data-lens-target \
+            "umask 077 && rm -rf data-lens-incoming/$GITHUB_SHA && mkdir -p data-lens-incoming/$GITHUB_SHA"
+          scp -F "$SSH_DIR/config" \
+            "$PACKAGE_DIR/release.tar.gz" "$PACKAGE_DIR/images.tar.gz" \
+            "$PACKAGE_DIR/release.sha256" "$PACKAGE_DIR/deploy.env" \
+            "data-lens-target:data-lens-incoming/$GITHUB_SHA/"
+
+      - name: Desplegar en la instancia
+        run: |
+          set -euo pipefail
+          # stage.sh viaja por stdin: no depende de nada instalado en el servidor.
+          ssh -F "$SSH_DIR/config" data-lens-target "sudo -n /bin/bash -s -- $GITHUB_SHA" < deploy/remote/stage.sh
+
+      - name: Resumen
+        if: success()
+        env:
+          PUBLIC_IPV4: ${{ vars.DATA_LENS_PUBLIC_IPV4 }}
+        run: |
+          {
+            echo "### Data Lens desplegado"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- URL: https://$PUBLIC_IPV4/"
+            echo "- Rollback: \`sudo /opt/data-lens/current/deploy/remote/rollback.sh\` en la instancia"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Eliminar el paquete remoto y las credenciales del runner
+        if: always()
+        run: |
+          if [[ -f "$SSH_DIR/config" ]]; then
+            ssh -F "$SSH_DIR/config" data-lens-target "rm -rf data-lens-incoming/$GITHUB_SHA" || true
+          fi
+          rm -rf "$SSH_DIR" "$PACKAGE_DIR"

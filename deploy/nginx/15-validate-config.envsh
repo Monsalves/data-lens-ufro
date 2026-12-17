@@ -1,0 +1,18 @@
+#!/bin/sh
+# El entrypoint oficial de Nginx carga este archivo antes de renderizar las
+# plantillas. Impide que un valor mal formado llegue a la configuración.
+ip=${DATA_LENS_PUBLIC_IPV4:-}
+case "$ip" in
+    ''|*[!0-9.]*|.*|*.|*..*) echo >&2 "DATA_LENS_PUBLIC_IPV4 invalida"; exit 1 ;;
+esac
+if ! printf '%s\n' "$ip" | grep -Eq '^([0-9]{1,3}\.){3}[0-9]{1,3}$'; then
+    echo >&2 "DATA_LENS_PUBLIC_IPV4 debe ser una IPv4"
+    exit 1
+fi
+
+domain=${DATA_LENS_COGNITO_DOMAIN:-}
+if ! printf '%s\n' "$domain" | grep -Eq '^https://[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$'; then
+    echo >&2 "DATA_LENS_COGNITO_DOMAIN debe ser un origen https sin ruta ni puerto"
+    exit 1
+fi
+unset ip domain

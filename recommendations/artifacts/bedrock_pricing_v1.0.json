@@ -1,0 +1,446 @@
+{
+  "pricing_version": "1.0",
+  "currency": "USD",
+  "effective_date": "2026-12-12",
+  "source_url": "https://aws.amazon.com/bedrock/pricing/",
+  "disclaimer": "Estimación referencial basada en tarifas públicas de Amazon Bedrock; no garantiza el costo facturado por AWS.",
+  "unit": "per_1m_tokens",
+  "supported_regions": [
+    "us-east-1",
+    "us-west-2",
+    "eu-west-1"
+  ],
+  "supported_modalities": [
+    "on_demand",
+    "cross_region_inference_profile"
+  ],
+  "rates": [
+    {
+      "model_family": "Anthropic Claude Sonnet 4",
+      "canonical_prefixes": [
+        "anthropic.claude-sonnet-4"
+      ],
+      "inference_mode": "on_demand",
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1"
+      ],
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cache_write_per_1m": 3.75,
+      "cache_read_per_1m": 0.3
+    },
+    {
+      "model_family": "Anthropic Claude Sonnet 4",
+      "canonical_prefixes": [
+        "us.anthropic.claude-sonnet-4"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cache_write_per_1m": 3.75,
+      "cache_read_per_1m": 0.3
+    },
+    {
+      "model_family": "Anthropic Claude Sonnet 4",
+      "canonical_prefixes": [
+        "eu.anthropic.claude-sonnet-4"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "eu-west-1"
+      ],
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cache_write_per_1m": 3.75,
+      "cache_read_per_1m": 0.3
+    },
+    {
+      "model_family": "Anthropic Claude Sonnet 4",
+      "canonical_prefixes": [
+        "global.anthropic.claude-sonnet-4"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1"
+      ],
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cache_write_per_1m": 3.75,
+      "cache_read_per_1m": 0.3
+    },
+    {
+      "model_family": "Anthropic Claude 3.7 Sonnet",
+      "canonical_prefixes": [
+        "anthropic.claude-3-7-sonnet"
+      ],
+      "inference_mode": "on_demand",
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1"
+      ],
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cache_write_per_1m": 3.75,
+      "cache_read_per_1m": 0.3
+    },
+    {
+      "model_family": "Anthropic Claude 3.7 Sonnet",
+      "canonical_prefixes": [
+        "us.anthropic.claude-3-7-sonnet"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cache_write_per_1m": 3.75,
+      "cache_read_per_1m": 0.3
+    },
+    {
+      "model_family": "Anthropic Claude 3.7 Sonnet",
+      "canonical_prefixes": [
+        "eu.anthropic.claude-3-7-sonnet"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "eu-west-1"
+      ],
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cache_write_per_1m": 3.75,
+      "cache_read_per_1m": 0.3
+    },
+    {
+      "model_family": "Anthropic Claude 3.7 Sonnet",
+      "canonical_prefixes": [
+        "global.anthropic.claude-3-7-sonnet"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1"
+      ],
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cache_write_per_1m": 3.75,
+      "cache_read_per_1m": 0.3
+    },
+    {
+      "model_family": "Anthropic Claude 3.5 Haiku",
+      "canonical_prefixes": [
+        "anthropic.claude-3-5-haiku"
+      ],
+      "inference_mode": "on_demand",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 0.8,
+      "output_per_1m": 4.0,
+      "cache_write_per_1m": 1.0,
+      "cache_read_per_1m": 0.08
+    },
+    {
+      "model_family": "Anthropic Claude 3.5 Haiku",
+      "canonical_prefixes": [
+        "us.anthropic.claude-3-5-haiku"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 0.8,
+      "output_per_1m": 4.0,
+      "cache_write_per_1m": 1.0,
+      "cache_read_per_1m": 0.08
+    },
+    {
+      "model_family": "Amazon Nova Pro",
+      "exact_model_ids": [
+        "amazon.nova-pro-v1:0"
+      ],
+      "inference_mode": "on_demand",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 0.8,
+      "output_per_1m": 3.2
+    },
+    {
+      "model_family": "Amazon Nova Pro",
+      "exact_model_ids": [
+        "us.amazon.nova-pro-v1:0"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 0.8,
+      "output_per_1m": 3.2
+    },
+    {
+      "model_family": "Amazon Nova Lite",
+      "exact_model_ids": [
+        "amazon.nova-lite-v1:0"
+      ],
+      "inference_mode": "on_demand",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 0.06,
+      "output_per_1m": 0.24,
+      "cache_read_per_1m": 0.015,
+      "cache_write_per_1m": 0.0
+    },
+    {
+      "model_family": "Amazon Nova Lite",
+      "exact_model_ids": [
+        "us.amazon.nova-lite-v1:0"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 0.06,
+      "output_per_1m": 0.24,
+      "cache_read_per_1m": 0.015,
+      "cache_write_per_1m": 0.0
+    },
+    {
+      "model_family": "Amazon Nova Micro",
+      "exact_model_ids": [
+        "amazon.nova-micro-v1:0"
+      ],
+      "inference_mode": "on_demand",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 0.035,
+      "output_per_1m": 0.14
+    },
+    {
+      "model_family": "Amazon Nova Micro",
+      "exact_model_ids": [
+        "us.amazon.nova-micro-v1:0"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 0.035,
+      "output_per_1m": 0.14
+    },
+    {
+      "model_family": "Anthropic Claude Haiku 4.5",
+      "canonical_prefixes": [
+        "anthropic.claude-haiku-4-5"
+      ],
+      "inference_mode": "on_demand",
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1"
+      ],
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
+      "cache_write_per_1m": 1.25,
+      "cache_read_per_1m": 0.1
+    },
+    {
+      "model_family": "Anthropic Claude Haiku 4.5",
+      "canonical_prefixes": [
+        "global.anthropic.claude-haiku-4-5"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1"
+      ],
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
+      "cache_write_per_1m": 1.25,
+      "cache_read_per_1m": 0.1
+    },
+    {
+      "model_family": "Anthropic Claude Haiku 4.5",
+      "canonical_prefixes": [
+        "us.anthropic.claude-haiku-4-5"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 1.1,
+      "output_per_1m": 5.5,
+      "cache_write_per_1m": 1.375,
+      "cache_read_per_1m": 0.11
+    },
+    {
+      "model_family": "Anthropic Claude Haiku 4.5",
+      "canonical_prefixes": [
+        "eu.anthropic.claude-haiku-4-5"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "eu-west-1"
+      ],
+      "input_per_1m": 1.1,
+      "output_per_1m": 5.5,
+      "cache_write_per_1m": 1.375,
+      "cache_read_per_1m": 0.11
+    },
+    {
+      "model_family": "Anthropic Claude Sonnet 5.5",
+      "canonical_prefixes": [
+        "anthropic.claude-sonnet-5-5"
+      ],
+      "inference_mode": "on_demand",
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1"
+      ],
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cache_write_per_1m": 2.5,
+      "cache_read_per_1m": 0.1
+    },
+    {
+      "model_family": "Anthropic Claude Sonnet 5.5",
+      "canonical_prefixes": [
+        "global.anthropic.claude-sonnet-5-5"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1"
+      ],
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cache_write_per_1m": 2.5,
+      "cache_read_per_1m": 0.1
+    },
+    {
+      "model_family": "Anthropic Claude Sonnet 5.5",
+      "canonical_prefixes": [
+        "us.anthropic.claude-sonnet-5-5"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 2.2,
+      "output_per_1m": 11.0,
+      "cache_write_per_1m": 2.75,
+      "cache_read_per_1m": 0.11
+    },
+    {
+      "model_family": "Anthropic Claude Sonnet 5.5",
+      "canonical_prefixes": [
+        "eu.anthropic.claude-sonnet-5-5"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "eu-west-1"
+      ],
+      "input_per_1m": 2.2,
+      "output_per_1m": 11.0,
+      "cache_write_per_1m": 2.75,
+      "cache_read_per_1m": 0.11
+    },
+    {
+      "model_family": "Anthropic Claude Haiku 5.5",
+      "canonical_prefixes": [
+        "global.anthropic.claude-haiku-5-5"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2",
+        "eu-west-1"
+      ],
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cache_write_per_1m": 0.125,
+      "cache_read_per_1m": 0.01,
+      "long_context": {
+        "threshold_prompt_tokens": 100000,
+        "input_per_1m": 0.5,
+        "output_per_1m": 2.5,
+        "cache_write_per_1m": 0.625,
+        "cache_read_per_1m": 0.05
+      }
+    },
+    {
+      "model_family": "Anthropic Claude Haiku 5.5",
+      "canonical_prefixes": [
+        "us.anthropic.claude-haiku-5-5"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "us-east-1",
+        "us-west-2"
+      ],
+      "input_per_1m": 0.11,
+      "output_per_1m": 0.55,
+      "cache_write_per_1m": 0.1375,
+      "cache_read_per_1m": 0.011,
+      "long_context": {
+        "threshold_prompt_tokens": 100000,
+        "input_per_1m": 0.55,
+        "output_per_1m": 2.75,
+        "cache_write_per_1m": 0.6875,
+        "cache_read_per_1m": 0.055
+      }
+    },
+    {
+      "model_family": "Anthropic Claude Haiku 5.5",
+      "canonical_prefixes": [
+        "eu.anthropic.claude-haiku-5-5"
+      ],
+      "inference_mode": "cross_region_inference_profile",
+      "regions": [
+        "eu-west-1"
+      ],
+      "input_per_1m": 0.11,
+      "output_per_1m": 0.55,
+      "cache_write_per_1m": 0.1375,
+      "cache_read_per_1m": 0.011,
+      "long_context": {
+        "threshold_prompt_tokens": 100000,
+        "input_per_1m": 0.55,
+        "output_per_1m": 2.75,
+        "cache_write_per_1m": 0.6875,
+        "cache_read_per_1m": 0.055
+      }
+    }
+  ],
+  "revision": "2026-12-12: Haiku 5.5 con tramo de contexto largo y tarifas de caché de Nova Lite (AWS Price List API, AmazonBedrockFoundationModels y AmazonBedrock).",
+  "price_list_urls": [
+    "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+    "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/index.json"
+  ]
+}

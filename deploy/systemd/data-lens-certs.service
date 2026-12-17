@@ -1,0 +1,18 @@
+[Unit]
+Description=Data Lens: comprobar y renovar el certificado Let's Encrypt de la IPv4 pública
+Documentation=file:///opt/data-lens/current/deploy/README.md
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+# Sin un despliegue previo no hay configuración que comprobar.
+ConditionPathExists=/opt/data-lens/config/compose.env
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/data-lens/current/deploy/remote/certs.sh check
+TimeoutStartSec=20min
+# Ante un fallo (p. ej. Let's Encrypt no disponible) el siguiente ciclo reintenta.
+
+[Install]
+# Comprobación al arrancar la instancia.
+WantedBy=multi-user.target

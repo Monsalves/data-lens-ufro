@@ -1,0 +1,117 @@
+# Nginx de Data Lens en un único host. La imagen oficial renderiza esta plantilla
+# con envsubst hacia /etc/nginx/conf.d/default.conf al arrancar.
+# Variables: DATA_LENS_PUBLIC_IPV4 (dirección pública con certificado Let's Encrypt)
+# y DATA_LENS_COGNITO_DOMAIN (solo en security-headers.inc).
+
+# Puerto 80: desafío HTTP-01 de Let's Encrypt y redirección a HTTPS.
+server {
+    listen 80 default_server;
+    server_name _;
+    server_tokens off;
+
+    # Comprobación de salud del contenedor, solo desde el propio contenedor.
+    location = /nginx-health {
+        allow 127.0.0.1;
+        deny all;
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Certbot (modo webroot) escribe aquí los archivos del desafío.
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/acme;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    # Destino fijo: nunca se refleja el encabezado Host recibido.
+    location / {
+        return 301 https://${DATA_LENS_PUBLIC_IPV4}$request_uri;
+    }
+}
+
+# Cualquier otro Host o SNI en 443 se descarta sin responder contenido.
+server {
+    listen 443 ssl default_server;
+    http2 on;
+    server_name _;
+    server_tokens off;
+
+    ssl_certificate /etc/nginx/tls/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+    return 444;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DATA_LENS_PUBLIC_IPV4};
+    server_tokens off;
+
+    ssl_certificate /etc/nginx/tls/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:DataLensTLS:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Frontend React. Las rutas desconocidas vuelven a index.html (SPA).
+    location / {
+        include /etc/nginx/conf.d/security-headers.inc;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri $uri/ /index.html;
+    }
+
+    location = /index.html {
+        include /etc/nginx/conf.d/security-headers.inc;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Vite genera nombres con hash de contenido, por lo que se pueden cachear.
+    location /assets/ {
+        include /etc/nginx/conf.d/security-headers.inc;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    # La API (FastAPI) añade sus propios encabezados; Nginx no agrega los del
+    # frontend aquí. Host, Origin y Authorization se conservan: el backend valida
+    # que Host y Origin sean la IPv4 pública y verifica el JWT de Cognito.
+    location /api/ {
+        proxy_pass http://backend:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header Origin $http_origin;
+        proxy_set_header Content-Type $http_content_type;
+        proxy_set_header Accept $http_accept;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+        proxy_buffering off;
+        proxy_no_cache 1;
+        proxy_cache_bypass 1;
+        proxy_intercept_errors off;
+
+        # El backend limita a 256 KiB / 16 MiB y responde 413 en JSON. El tope
+        # externo deja que la aplicación responda primero cerca del límite.
+        client_max_body_size 17m;
+        error_page 413 = @api_413;
+    }
+
+    location @api_413 {
+        internal;
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        return 413 '{"error":{"code":"RequestTooLarge","message":"El cuerpo supera el límite de la API."}}';
+    }
+}

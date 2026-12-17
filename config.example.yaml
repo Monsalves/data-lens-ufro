@@ -1,0 +1,5 @@
+# Copia este archivo a config.yaml y selecciona tu perfil y región.
+aws:
+  credential_source: profile
+  profile: default
+  region: us-east-1

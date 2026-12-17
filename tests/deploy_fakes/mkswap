@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "mkswap $*" >> "$FAKE_DIR/swap.log"

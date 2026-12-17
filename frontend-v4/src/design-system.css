@@ -1,0 +1,751 @@
+@layer cloudscape-base, data-lens;
+@import "@cloudscape-design/global-styles/index.css" layer(cloudscape-base);
+@import "./styles.css" layer(data-lens);
+@import "./wizard-reference.css" layer(data-lens);
+@import "./workspace.css" layer(data-lens);
+@import "./wizard-refresh.css" layer(data-lens);
+@import "./recommendations-refresh.css" layer(data-lens);
+
+/*
+ * Capa de coherencia visual del prototipo.
+ * Solo unifica forma, escala tipográfica y densidad; no altera estructura ni
+ * comportamiento. Los componentes Cloudscape conservan su prioridad.
+ */
+@layer data-lens {
+:root {
+  /* Color */
+  --ds-ink: #1c3048;
+  --ds-muted: #5d7188;
+  --ds-bg: #eef2f6;
+  --ds-surface: #fff;
+  --ds-surface-subtle: #f6f8fb;
+  --ds-border: #bdc9d6;
+  --ds-border-subtle: #d7e0ea;
+  --ds-control-border: #7f93a8;
+  --ds-primary: #0972d3;
+  --ds-primary-hover: #075aaa;
+  --ds-primary-tint: #eef5fd;
+  --ds-danger: #b3261e;
+  --ds-danger-tint: #fdf1f0;
+
+  /* Forma: tarjetas y campos con esquina suave, botones en píldora. */
+  --ds-radius-card: 8px;
+  --ds-radius-field: 8px;
+  --ds-radius-btn: 20px;
+  --ds-radius-chip: 4px;
+  --ds-radius-inline: 4px;
+
+  /* Escala tipográfica: cuerpo 14, títulos 16/18/24, mínimo legible 12. */
+  --ds-fs-caption: 12px;
+  --ds-fs-small: 13px;
+  --ds-fs-body: 14px;
+  --ds-fs-h3: 16px;
+  --ds-fs-h2: 18px;
+  --ds-fs-h1: 24px;
+
+  --ds-control-height: 32px;
+  --ds-top: 56px;
+}
+
+/* ---------- Escala tipográfica ---------- */
+.main { font-size: var(--ds-fs-body); line-height: 1.5; }
+.main h1 { font-size: var(--ds-fs-h1); line-height: 1.25; letter-spacing: -.02em; }
+.main h2 { font-size: var(--ds-fs-h2); line-height: 1.35; letter-spacing: -.01em; }
+.main h3 { font-size: var(--ds-fs-h3); line-height: 1.4; }
+.main p { line-height: 1.55; }
+.main .page-title p { font-size: var(--ds-fs-small); }
+.main .muted { color: var(--ds-muted); }
+
+/* Texto auxiliar: nunca por debajo de 12 px. */
+.main :is(.cell-state, .metric-footer, .pagination, .rec-badge, .status) {
+  font-size: var(--ds-fs-caption);
+}
+.main :is(.eyebrow, .nav-label) { font-size: 11px; letter-spacing: .05em; }
+.main :is(.preview-question, .preview-caption, .preview-observations small,
+  .preview-values span, .preview-legend, .measurement-list-name small,
+  .coverage-line small, .asset-row small, .coverage-row small, .scope-fact small) {
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.main .ai-marker { font-size: 11px; }
+/* Descripciones de acciones y ayudas de sección: mismo tamaño que el resto del texto auxiliar. */
+.main .rec-row small, .main .metric-overview-heading small, .main .rec-tile small { font-size: var(--ds-fs-caption); }
+/* Encabezados de tablas Cloudscape: 12 px para acompañar el cuerpo de 14 px. */
+.main th[class*="awsui_header-cell"] [class*="header-cell-text"] { font-size: 12px; }
+
+/* ---------- Paneles y tarjetas ---------- */
+.main .panel {
+  border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card);
+  box-shadow: 0 1px 1px rgba(31, 52, 76, .08); background: var(--ds-surface);
+}
+.main .panel:not(.metric) { padding: 16px; gap: 14px; }
+.main .panel > h3, .main .panel-heading h3 { font-size: var(--ds-fs-h3); font-weight: 700; color: var(--ds-ink); }
+.main :is(.stat, .metric-preview, .rec-row, .quick-card, .empty,
+  .explorer, .selected-resource, .drawer-list, .check-row, .pillar-recs) {
+  border-radius: var(--ds-radius-card);
+}
+.main .stat { padding: 14px 16px; gap: 6px; }
+.main .stat strong { font-size: 24px; }
+.main .rec-row { padding: 12px 14px; }
+.main .empty { color: var(--ds-muted); font-size: var(--ds-fs-small); }
+
+/* ---------- Botones ---------- */
+.main form > button:not(.link, .secondary, .icon-button),
+.main .page-title .actions > button:not(.secondary, .link),
+.main .panel-heading > button:not(.secondary, .link, .icon-button),
+.main .nw-footer button:not(.secondary, .link, [class*="awsui_"]) {
+  min-height: var(--ds-control-height); padding: 4px 18px; border-radius: var(--ds-radius-btn);
+  background: var(--ds-primary); border: 1px solid var(--ds-primary); color: #fff; font-weight: 600;
+}
+.main form > button:not(.link, .secondary, .icon-button):hover:not(:disabled),
+.main .page-title .actions > button:not(.secondary, .link):hover:not(:disabled) {
+  background: var(--ds-primary-hover); border-color: var(--ds-primary-hover);
+}
+.main button.secondary, .main a.app-action.secondary {
+  min-height: var(--ds-control-height); padding: 4px 18px; border-radius: var(--ds-radius-btn);
+  background: var(--ds-surface); color: var(--ds-ink); border: 1px solid var(--ds-control-border); font-weight: 600;
+}
+.main button.secondary:hover:not(:disabled), .main a.app-action.secondary:hover {
+  background: var(--ds-primary-tint); border-color: var(--ds-primary); color: var(--ds-primary-hover);
+}
+.main button.secondary.compact { min-height: 28px; padding: 2px 12px; font-size: var(--ds-fs-small); }
+.main button.secondary.danger { color: var(--ds-danger); border-color: var(--ds-danger); }
+.main button.secondary.danger:hover:not(:disabled) { background: var(--ds-danger-tint); color: var(--ds-danger); border-color: var(--ds-danger); }
+/* Botones primarios nativos que no viven en un formulario. */
+.main .actions > button:not([class*="awsui_"]):not(.secondary, .link, .icon-button),
+.main .inference-config > button:not([class*="awsui_"]):not(.secondary, .link) {
+  min-height: var(--ds-control-height); padding: 4px 18px; border-radius: var(--ds-radius-btn);
+  background: var(--ds-primary); border: 1px solid var(--ds-primary); color: #fff; font-weight: 600;
+}
+.main .actions > button:not([class*="awsui_"]):not(.secondary, .link, .icon-button):hover:not(:disabled),
+.main .inference-config > button:not([class*="awsui_"]):not(.secondary, .link):hover:not(:disabled) {
+  background: var(--ds-primary-hover); border-color: var(--ds-primary-hover);
+}
+.main button.link {
+  background: none; border: 0; padding: 1px 0; min-height: 0;
+  border-radius: var(--ds-radius-inline);
+  color: var(--ds-primary); font-weight: 500; font-size: var(--ds-fs-small);
+}
+.main button.link:hover:not(:disabled) { background: none; text-decoration: underline; }
+/* Los botones de icono nunca se pintan de acento. */
+.main :is(.icon-button, .page-arrow, .sidebar-toggle, .drag-grip) {
+  background: transparent; color: var(--ds-ink); border-color: transparent;
+  border-radius: var(--ds-radius-inline);
+}
+.main :is(.icon-button, .page-arrow, .sidebar-toggle, .drag-grip) svg { color: currentColor; stroke: currentColor; }
+
+/* ---------- Campos ---------- */
+.main label { font-size: var(--ds-fs-small); font-weight: 700; color: var(--ds-ink); gap: 5px; }
+.main :is(input, select, textarea):where(:not([type=checkbox], [type=radio], [type=range])) {
+  min-height: var(--ds-control-height); padding: 4px 10px; border: 1px solid var(--ds-control-border);
+  border-radius: var(--ds-radius-field); background: #fff; color: var(--ds-ink);
+  font-size: var(--ds-fs-body); font-weight: 400;
+}
+.main :is(input, select, textarea):disabled {
+  background: #e9eef3; color: #8394a6; border-color: var(--ds-border-subtle);
+}
+.main input:where([type=checkbox], [type=radio]) { accent-color: var(--ds-primary); }
+.main .form-panel form { display: grid; gap: 14px; max-width: 560px; }
+.main .form-panel form > button:last-child { justify-self: start; }
+.main .inference-form { gap: 14px 18px; }
+.main .choice-trigger { border-radius: var(--ds-radius-field); }
+
+/* ---------- Foco visible coherente (solo controles propios) ---------- */
+.main :is(a, button, input, select, textarea, summary, [tabindex]):not([class*="awsui_"]):focus-visible {
+  outline: 2px solid var(--ds-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Avisos en línea ---------- */
+.main .panel .notice, .main form .notice {
+  background: var(--ds-danger-tint); border: 1px solid var(--ds-danger); border-left-width: 4px;
+  border-radius: var(--ds-radius-chip); padding: 10px 14px; color: var(--ds-ink); display: block;
+}
+
+/* ---------- Tablas (solo el marcado nativo; Cloudscape conserva el suyo) ---------- */
+.main table { border-collapse: collapse; width: 100%; }
+.main th { background: #eef2f7; color: #3e536a; font-weight: 700; text-align: left; border-bottom: 1px solid var(--ds-border); }
+.main td { border-bottom: 1px solid var(--ds-border-subtle); }
+.main tbody tr:hover { background: var(--ds-surface-subtle); }
+.main :is(.table-scroll, .tag-table-scroll) {
+  border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: #fff;
+}
+.main .measurement-evidence-table tbody :is(td, th) { padding: 4px 6px; }
+.main .measurement-evidence-table th { white-space: normal; }
+.main .measurement-evidence-table tbody .link { overflow-wrap: anywhere; }
+
+/* ---------- Etiquetas de estado y distintivos ---------- */
+.main .status {
+  border-radius: var(--ds-radius-chip);
+  padding: 3px 8px;
+  font-weight: 600;
+}
+.main .rec-badge { border-radius: var(--ds-radius-chip); font-weight: 600; padding: 3px 7px; }
+.main .priority { font-size: 11.5px; }
+
+/* ---------- Recomendaciones: filas de acción y resultados técnicos ----------
+   Las acciones son oraciones largas: en vez de tarjetas apiladas, filas con
+   hairlines. El texto ocupa la columna principal y la prioridad funciona como
+   columna de estado a la derecha, igual que en las tablas de la app. */
+.main .rec-list { gap: 0; }
+.main .rec-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 16px; row-gap: 2px;
+  align-items: center;
+  padding: 14px 6px;
+  border: 0; border-bottom: 1px solid var(--ds-border-subtle);
+  border-radius: 0; background: transparent;
+}
+.main .rec-row:last-child { border-bottom: 0; }
+.main .rec-row:hover:not(:disabled) { background: #f4f8fd; }
+.main .rec-row .priority-mark { display: none; }
+.main .rec-row > span:nth-child(2) { display: contents; }
+.main .rec-row .rec-meta {
+  grid-column: 2; grid-row: 1 / span 2;
+  justify-content: flex-end; align-items: flex-start;
+  align-self: start; padding-top: 1px;
+  max-width: 210px; margin: 0;
+}
+/* La prioridad pasa de texto suelto a distintivo de estado. */
+.main .rec-row .priority {
+  padding: 2px 8px; border-radius: var(--ds-radius-chip); gap: 4px;
+  font-size: var(--ds-fs-caption); font-weight: 600;
+}
+.main .rec-row .priority.high { background: var(--ds-danger-tint); color: var(--ds-danger); }
+.main .rec-row .priority.medium { background: #fff4e2; color: #85560f; }
+.main .rec-row .priority.low { background: #eef2f7; color: #3e536a; }
+.main .rec-row .priority.undetermined { background: #f1f3f5; color: var(--ds-muted); }
+.main .rec-row b {
+  grid-column: 1; grid-row: 1;
+  font-size: 14.5px; font-weight: 600; line-height: 1.45; color: var(--ds-ink);
+}
+.main .rec-row small { grid-column: 1; grid-row: 2; font-size: 13px; line-height: 1.5; color: var(--ds-muted); }
+/* Las recomendaciones largas no deben convertir la lista en un muro de texto:
+   se muestran dos líneas de cada bloque y el texto completo queda en la ficha. */
+.main .rec-row b,
+.main .rec-row small {
+  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;
+}
+.main .rec-row b { -webkit-line-clamp: 2; }
+.main .rec-row small { -webkit-line-clamp: 2; }
+.main .rec-row > svg { grid-column: 3; grid-row: 1 / span 2; flex: none; color: #7f93a8; }
+.main .rec-row:hover > svg { color: var(--ds-primary); }
+@media (max-width: 900px) {
+  .main .rec-row { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 4px; }
+  .main .rec-row .rec-meta {
+    grid-column: 1; grid-row: 1; justify-content: flex-start; max-width: none;
+  }
+  .main .rec-row b { grid-row: 2; }
+  .main .rec-row small { grid-row: 3; }
+  .main .rec-row > svg { grid-column: 2; grid-row: 1 / span 3; }
+}
+
+/* Resultados técnicos: una tarjeta de medición por unidad enlazada.
+   La ficha se abre en un portal fuera de .main, así que se cubren ambos ámbitos. */
+:is(.main, .drawer-body) .rec-observations { gap: 12px; }
+:is(.main, .drawer-body) .rec-observed-unit {
+  border: 1px solid var(--ds-border-subtle); border-radius: var(--ds-radius-card);
+  background: var(--ds-surface); padding: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+:is(.main, .drawer-body) .rec-observed-heading {
+  align-items: center; padding: 11px 14px;
+  background: var(--ds-surface-subtle);
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+:is(.main, .drawer-body) .rec-observed-heading b { font-size: 14px; font-weight: 650; color: var(--ds-ink); }
+:is(.main, .drawer-body) .rec-observed-heading small { font-size: 12px; color: var(--ds-muted); margin-top: 2px; }
+:is(.main, .drawer-body) .rec-observed-values {
+  margin: 12px 14px 0; gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+:is(.main, .drawer-body) .rec-observed-values > div {
+  border: 1px solid var(--ds-border-subtle); border-radius: var(--ds-radius-field);
+  background: var(--ds-surface-subtle); padding: 8px 12px;
+}
+:is(.main, .drawer-body) .rec-observed-values dt { font-size: 12px; color: var(--ds-muted); }
+:is(.main, .drawer-body) .rec-observed-values dd {
+  font-size: 17px; font-weight: 700; color: var(--ds-ink);
+  margin: 2px 0 0; font-variant-numeric: tabular-nums;
+}
+:is(.main, .drawer-body) .rec-observed-unit .rec-evidence-note {
+  margin: 10px 14px 0; font-size: 12px; line-height: 1.5; color: var(--ds-muted);
+}
+:is(.main, .drawer-body) button.rec-evidence-link {
+  display: flex; align-items: center; gap: 6px; justify-content: flex-start;
+  margin-top: 12px; padding: 10px 14px 12px;
+  border: 0; border-top: 1px solid var(--ds-border-subtle);
+  background: none; color: var(--ds-primary); font-size: 12px; font-weight: 600;
+}
+:is(.main, .drawer-body) button.rec-evidence-link:hover:not(:disabled) { background: var(--ds-primary-tint); text-decoration: none; }
+:is(.main, .drawer-body) .rec-inline-evidence {
+  border: 1px solid var(--ds-border-subtle); border-radius: var(--ds-radius-card);
+  background: var(--ds-surface-subtle); padding: 12px 14px;
+}
+:is(.main, .drawer-body) .rec-inline-evidence summary { font-size: 12.5px; font-weight: 650; color: var(--ds-ink); }
+:is(.main, .drawer-body) .rec-inline-evidence summary span { font-size: 12px; font-weight: 400; color: var(--ds-muted); }
+
+/* La ficha es un portal: sus distintivos y filas usan los mismos tokens. */
+.drawer-body .rec-meta .priority {
+  padding: 2px 8px; border-radius: var(--ds-radius-chip); gap: 4px;
+  font-size: var(--ds-fs-caption); font-weight: 600;
+}
+.drawer-body .rec-meta .priority.high { background: var(--ds-danger-tint); color: var(--ds-danger); }
+.drawer-body .rec-meta .priority.medium { background: #fff4e2; color: #85560f; }
+.drawer-body .rec-meta .priority.low { background: #eef2f7; color: #3e536a; }
+.drawer-body .rec-meta .priority.undetermined { background: #f1f3f5; color: var(--ds-muted); }
+.drawer-body .rec-badge { border-radius: var(--ds-radius-chip); font-size: var(--ds-fs-caption); font-weight: 600; padding: 3px 7px; }
+.drawer-body .status { border-radius: var(--ds-radius-chip); padding: 3px 8px; font-size: var(--ds-fs-caption); font-weight: 600; }
+.drawer-body .drawer-list {
+  border: 1px solid var(--ds-border-subtle); border-radius: var(--ds-radius-card);
+  background: var(--ds-surface); color: var(--ds-ink); font-size: 13px; padding: 10px 12px;
+}
+.drawer-body .drawer-list:hover:not(:disabled) { background: var(--ds-primary-tint); border-color: #a8c1e4; }
+/* Recomendaciones del recurso (ficha técnica): misma fila que el listado. */
+:is(.drawer-body, .immersive-inspector) .sheet-recs { gap: 0; }
+:is(.drawer-body, .immersive-inspector) .sheet-rec {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px; row-gap: 2px; align-items: start;
+  width: 100%; padding: 14px 2px;
+  border: 0; border-bottom: 1px solid var(--ds-border-subtle);
+  border-radius: 0; background: transparent; text-align: left;
+}
+:is(.drawer-body, .immersive-inspector) .sheet-rec:last-child { border-bottom: 0; }
+:is(.drawer-body, .immersive-inspector) .sheet-rec-static:hover { background: transparent; border-color: transparent; }
+:is(.drawer-body, .immersive-inspector) .sheet-rec-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+:is(.drawer-body, .immersive-inspector) .sheet-rec b { font-size: 14.5px; font-weight: 600; line-height: 1.45; color: var(--ds-ink); }
+:is(.drawer-body, .immersive-inspector) .sheet-rec-body small { font-size: 13px; line-height: 1.5; color: var(--ds-muted); }
+:is(.drawer-body, .immersive-inspector) .sheet-rec-body .sheet-rec-reason { font-size: 12.5px; }
+:is(.drawer-body, .immersive-inspector) .sheet-rec-side {
+  display: flex; flex-direction: column; align-items: flex-end;
+  gap: 4px; max-width: 200px; text-align: right;
+}
+:is(.drawer-body, .immersive-inspector) .sheet-rec-side .priority {
+  padding: 2px 8px; border-radius: var(--ds-radius-chip);
+  font-size: var(--ds-fs-caption); font-weight: 600;
+}
+:is(.drawer-body, .immersive-inspector) .sheet-rec-side .priority.high { background: var(--ds-danger-tint); color: var(--ds-danger); }
+:is(.drawer-body, .immersive-inspector) .sheet-rec-side .priority.medium { background: #fff4e2; color: #85560f; }
+:is(.drawer-body, .immersive-inspector) .sheet-rec-side .priority.low { background: #eef2f7; color: #3e536a; }
+:is(.drawer-body, .immersive-inspector) .sheet-rec-side .priority.undetermined { background: #f1f3f5; color: var(--ds-muted); }
+:is(.drawer-body, .immersive-inspector) .sheet-rec-meta { font-size: 12px; line-height: 1.4; color: var(--ds-muted); }
+@media (max-width: 700px) {
+  :is(.drawer-body, .immersive-inspector) .sheet-rec { grid-template-columns: minmax(0, 1fr); }
+  :is(.drawer-body, .immersive-inspector) .sheet-rec-side {
+    flex-direction: row; flex-wrap: wrap; align-items: center;
+    max-width: none; text-align: left;
+  }
+}
+.drawer-body .rec-story-trace {
+  border: 1px solid var(--ds-border-subtle); border-radius: var(--ds-radius-card);
+  background: var(--ds-surface-subtle); padding: 12px 14px;
+}
+.drawer-body .rec-story-trace summary { font-size: 12.5px; font-weight: 650; color: var(--ds-ink); }
+
+/* Recomendaciones contextuales (detalle de una medición): misma fila que el
+   listado. La acción y el hallazgo mandan; la prioridad queda como estado a la
+   derecha y el contexto adicional sigue visible bajo el hallazgo. */
+.main .contextual-rec-list { gap: 0; }
+.main .contextual-rec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px; row-gap: 4px;
+  border: 0; border-bottom: 1px solid var(--ds-border-subtle);
+  border-radius: 0; background: transparent;
+  padding: 16px 6px; min-width: 0;
+}
+.main .contextual-rec:last-child { border-bottom: 0; }
+.main .contextual-rec-head {
+  grid-column: 2; grid-row: 1 / span 2;
+  display: flex; flex-direction: column; align-items: flex-end;
+  justify-content: flex-start; gap: 5px;
+  max-width: 240px; text-align: right;
+}
+.main .contextual-rec-head small, .main .contextual-rec-foot small { font-size: 12px; line-height: 1.4; color: var(--ds-muted); }
+.main .contextual-rec h3 {
+  grid-column: 1; grid-row: 1; display: block;
+  margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.45; color: var(--ds-ink);
+}
+.main .contextual-rec-finding {
+  grid-column: 1; grid-row: 2; margin: 0;
+  font-size: 13px; line-height: 1.5; color: var(--ds-muted);
+}
+.main .contextual-rec .priority {
+  padding: 2px 8px; border-radius: var(--ds-radius-chip); gap: 5px;
+  font-size: var(--ds-fs-caption); font-weight: 600;
+}
+.main .contextual-rec .priority.high { background: var(--ds-danger-tint); color: var(--ds-danger); }
+.main .contextual-rec .priority.medium { background: #fff4e2; color: #85560f; }
+.main .contextual-rec .priority.low { background: #eef2f7; color: #3e536a; }
+.main .contextual-rec .priority.undetermined { background: #f1f3f5; color: var(--ds-muted); }
+.main .contextual-rec .rec-context-explanation {
+  grid-column: 1 / -1; grid-row: 3;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px 24px; margin-top: 8px;
+}
+.main .contextual-rec .rec-inline-evidence { grid-column: 1 / -1; grid-row: 4; }
+.main .contextual-rec .contextual-rec-foot {
+  grid-column: 1 / -1; grid-row: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+  margin-top: 8px; padding-top: 10px;
+  border-top: 1px solid var(--ds-border-subtle);
+}
+@media (max-width: 900px) {
+  .main .contextual-rec { grid-template-columns: minmax(0, 1fr); }
+  .main .contextual-rec-head {
+    grid-column: 1; grid-row: 1;
+    flex-direction: row; flex-wrap: wrap; align-items: center;
+    max-width: none; text-align: left;
+  }
+  .main .contextual-rec h3 { grid-row: 2; }
+  .main .contextual-rec-finding { grid-row: 3; }
+  .main .contextual-rec .rec-context-explanation { grid-template-columns: 1fr; grid-row: 4; }
+  .main .contextual-rec .rec-inline-evidence { grid-row: 5; }
+  .main .contextual-rec .contextual-rec-foot { grid-row: 6; }
+}
+
+/* Filtros de prioridad: la misma ficha que los contadores de mediciones. */
+.main .rec-priority-tiles .rec-tile {
+  border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card);
+  background: var(--ds-surface); padding: 12px 14px; min-height: 72px;
+}
+.main .rec-priority-tiles .rec-tile small { font-size: 12px; color: var(--ds-muted); font-weight: 600; }
+.main .rec-priority-tiles .rec-tile strong { font-size: 24px; color: var(--ds-ink); }
+.main .rec-priority-tiles .rec-tile:hover:not(:disabled) { background: var(--ds-primary-tint); border-color: #a8c1e4; }
+.main .rec-priority-tiles .rec-tile.active {
+  background: var(--ds-primary-tint); border-color: var(--ds-primary);
+  box-shadow: inset 0 0 0 1px var(--ds-primary);
+}
+
+/* ---------- Marco: lo resuelve Cloudscape (AppLayout, TopNavigation, SideNavigation). ---------- */
+.app-root .workspace { background: transparent; min-height: 0; }
+.app-root .main { padding: 0; min-width: 0; }
+.snapshot { position: static; border-left-width: 3px; margin-bottom: 16px; }
+.main .page-title .actions,
+.main [class*="awsui_actions"] > .actions { border: 0; padding-top: 0; }
+.main .history-detail > .actions { justify-content: flex-end; gap: 10px; }
+
+/* Coherencia del Container de Acciones prioritarias y reserva para .drag-grip. */
+.main .priority-panel {
+  border-radius: var(--ds-radius-card);
+  border-color: var(--ds-border);
+  box-shadow: 0 1px 1px rgba(31, 52, 76, .08);
+}
+.main .sort-item > .priority-panel [class*="awsui_header_"] {
+  padding-inline-end: 42px;
+}
+
+/* Buscador del Explorador: el Input de Cloudscape ocupa todo el ancho sin doble borde. */
+.main .explorer-immersive .immersive-search > [class*="awsui_"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.main .explorer-immersive .immersive-search-go {
+  flex: none;
+  border-radius: 50%;
+}
+
+/* Cloudscape PieChart size="small" requiere ~196 px para centrar su etiqueta interna. */
+.main .tag-composition-detail .tag-composition-chart,
+.main .reorderable-evidence .tag-composition-detail .tag-composition-chart,
+.main .evidence-comparison .tag-composition-detail .tag-composition-chart {
+  max-width: 196px;
+  min-width: 180px;
+}
+
+/* En 1024 px la barra lateral deja muy poco ancho útil: se estrecha.
+   Solo mientras Cloudscape mantiene la navegación visible (>= 689 px). */
+@media (min-width: 689px) and (max-width: 1180px) {
+  main[class*="awsui_layout"] {
+    grid-template-columns: 220px 24px minmax(0, 1fr) 24px 0 !important;
+  }
+  /* El contenido de SideNavigation conserva un ancho fijo de 280 px; lo
+     ajustamos para que no se recorte al estrechar la barra. */
+  [class*="awsui_navigation-container"] :is(
+    [class*="awsui_content-container"],
+    [class*="awsui_list-container"],
+    [class*="awsui_root_l0dv0"],
+    ul
+  ) { width: 100% !important; min-width: 0 !important; }
+  [class*="awsui_navigation-container"] button[class*="full-width"] {
+    font-size: 13px !important; padding-inline: 12px !important;
+  }
+}
+/* ---------- Resumen de mediciones y recursos ---------- */
+.main .summary-scope {
+  container: summary-scope / inline-size;
+  padding: 14px 16px;
+  gap: 8px;
+}
+.summary-scope-heading {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
+  gap: 4px 16px; padding-inline-end: 28px;
+}
+.summary-scope-heading small { overflow-wrap: anywhere; }
+.summary-scope-row {
+  display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: baseline;
+  gap: 4px 8px;
+}
+.summary-scope-row + .summary-scope-row {
+  border-top: 1px solid var(--ds-border-subtle); padding-top: 8px;
+}
+.main .summary-scope-row h3 { font-size: var(--ds-fs-small); color: var(--ds-ink); }
+.summary-scope-grid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 8px;
+  padding: 0; margin: 0; list-style: none; font-size: var(--ds-fs-caption);
+}
+.summary-scope-fact,
+.summary-scope-count {
+  display: flex; align-items: center; gap: 6px; min-height: 32px; min-width: 0;
+  padding: 3px 6px; color: var(--ds-ink);
+}
+.summary-scope-fact svg { color: var(--ds-primary); flex: none; }
+.summary-scope-fact strong { margin-inline-start: auto; }
+.summary-scope-grid strong { font-size: var(--ds-fs-body); font-variant-numeric: tabular-nums; }
+.main .summary-scope-count {
+  width: 100%; justify-content: flex-start; text-align: start;
+  background: var(--ds-surface-subtle); border: 0; border-radius: var(--ds-radius-inline);
+  font-size: inherit; font-weight: 500;
+}
+.main .summary-scope-count:hover:not(:disabled) { background: var(--ds-primary-tint); color: var(--ds-primary-hover); }
+.summary-scope-count svg { flex: none; margin-inline-start: auto; color: var(--ds-muted); }
+.summary-scope-count.MEASURED strong { color: var(--green); }
+.summary-scope-count.PARTIALLY_MEASURED strong { color: var(--amber); }
+@container summary-scope (max-width: 715px) {
+  .summary-scope-row { grid-template-columns: minmax(0, 1fr); }
+  .summary-scope-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr)); }
+}
+
+.pillar-coverage-chart {
+  display: grid; grid-template-columns: clamp(9rem, 38%, 15rem) minmax(0, 1fr);
+  gap: 8px;
+}
+.pillar-coverage-labels {
+  display: grid; grid-auto-rows: minmax(0, 1fr);
+  list-style: none; padding: 0; margin: 0;
+}
+.pillar-coverage-labels li {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  color: var(--ds-ink); font-size: var(--ds-fs-body); line-height: 1.2;
+}
+.pillar-coverage-labels b { font-weight: 650; }
+.pillar-coverage-labels li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.pillar-coverage-labels small { display: inline-block; color: var(--ds-muted); font-variant-numeric: tabular-nums; }
+.pillar-coverage-icon { display: grid; place-items: center; flex: none; }
+
+/* Los conteos y los controles de categoría acompañan a los gráficos nativos. */
+.measurement-bar { width: 100%; min-width: 0; }
+.measurement-donut > small { text-align: center; color: var(--ds-muted); }
+.measurement-donut-empty {
+  display: grid; place-content: center; gap: 4px; min-height: 116px;
+  text-align: center; color: var(--ds-muted);
+}
+.measurement-donut-empty strong { font-size: var(--ds-fs-h1); }
+
+/* ---------- Controles del diagnóstico ---------- */
+.pillar-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.main .pillar-view-switch {
+  border: 0; padding: 0; background: transparent; max-width: 100%;
+}
+@media (max-width: 1180px) {
+  .main .pillar-view-switch { overflow: auto hidden; scrollbar-width: thin; }
+}
+.pillar-search { flex: 1 1 260px; min-width: 0; max-width: 420px; }
+.pillar-recs-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.pillar-recs-footer small { color: var(--ds-muted); }
+.pillar-recs-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.resource-diagnostic-header {
+  display: flex; align-items: center; gap: 12px;
+}
+.resource-diagnostic-back {
+  width: 34px; height: 34px; flex: none;
+  display: inline-grid; place-items: center; padding: 0;
+  border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: #415870; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.resource-diagnostic-back:hover {
+  background: #edf3fa; border-color: #d0dce9; color: var(--ds-primary);
+}
+.resource-diagnostic-title {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+}
+.resource-diagnostic-title h1 {
+  margin: 0; font-size: 24px; line-height: 1.2; color: #162638;
+}
+.resource-diagnostic-title small {
+  color: var(--ds-muted); font-size: 12.5px;
+}
+.resource-diagnostic-main {
+  width: 100%; max-width: 1380px; margin-inline: auto;
+}
+.diagnosis-main .sort-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+}
+@media (max-width: 1180px) {
+  .diagnosis-main .sort-grid.cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .diagnosis-main .sort-grid.cols-3 {
+    grid-template-columns: 1fr;
+  }
+}
+.metric-preview.metric-preview-compact {
+  min-height: 0; gap: 10px; padding: 14px 16px 0;
+  border-radius: 8px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.metric-preview.metric-preview-compact:hover {
+  border-color: #93acc6;
+  box-shadow: 0 3px 10px rgba(24, 50, 82, 0.08);
+}
+.metric-preview-compact .preview-question {
+  min-height: 0; margin: 0;
+}
+.compact-metric-body {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.compact-kpi {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 2px 0 0 10px;
+  border-left: 3px solid var(--pillar, #0972d3);
+}
+.compact-kpi-value {
+  font-size: 22px; font-weight: 700; line-height: 1.15; color: #0f1b2a;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.compact-kpi-label {
+  font-size: 12px; color: var(--ds-muted); line-height: 1.3;
+}
+.compact-kpi-bar {
+  display: flex; gap: 2px; height: 6px; width: 100%;
+  border-radius: 999px; overflow: hidden; background: #e9eff5;
+}
+.compact-kpi-bar > span {
+  display: block; height: 100%; min-width: 3px;
+}
+.compact-metric-kv {
+  padding-top: 8px; border-top: 1px solid #eaedf2;
+}
+.metric-preview-compact .compact-empty {
+  padding: 10px 12px; border-radius: 6px;
+}
+/* Gráficos Cloudscape en las vistas de detalle de medición */
+.tag-composition-detail { max-width: 560px; }
+.tag-composition-detail .tag-composition-body {
+  grid-template-columns: minmax(190px, 224px) minmax(0, 1fr); gap: 16px;
+}
+.tag-composition-detail .tag-composition-chart { max-width: 224px; }
+.measurement-donut {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%;
+}
+.measurement-bar-wrap { width: 100%; min-width: 0; padding: 2px 0; }
+@container (min-width: 850px) {
+  .reorderable-evidence .sort-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 34%);
+  }
+  .reorderable-evidence .sort-grid:has(>.sort-item:first-child>.compact-tag-distribution) {
+    grid-template-columns: minmax(260px, 34%) minmax(0, 1fr);
+  }
+  .reorderable-evidence .tag-composition-detail .tag-composition-chart {
+    max-width: 224px;
+  }
+}
+
+/* Campo nativo con la apariencia de los campos Cloudscape (para secretos que no deben vivir en el estado de React). */
+.ds-native-input {
+  box-sizing: border-box; width: 100%; min-height: 32px; padding: 4px 12px; border: 1px solid #8c8c94; border-radius: var(--ds-radius-field);
+  background: #fff; color: #0f141a; font: inherit; font-size: 14px; line-height: 20px;
+}
+.ds-native-input:focus { outline: 2px solid var(--ds-primary); border-color: var(--ds-primary); }
+.ds-native-input:disabled { background: #ebebf0; border-color: #ebebf0; color: #8c8c94; }
+
+.collection-filters { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.collection-filters > * { flex:1 1 12rem; min-width:0; }
+
+/* ---------- Buscadores y filtros de tablas ----------
+   Un solo control de 34 px: buscador flexible y filtros con icono dentro del
+   borde. Sustituyen a los desplegables Cloudscape que desbordaban su celda. */
+.table-search { display:flex; flex:1 1 260px; min-width:220px; max-width:420px; }
+.table-search > * { flex:1 1 auto; min-width:0; }
+
+.table-filter-compact {
+  display:flex; align-items:center; gap:7px;
+  flex:0 1 210px; min-width:158px; max-width:240px;
+  min-height:34px; padding:0 4px 0 10px;
+  border:1px solid #c3d0df; border-radius:var(--ds-radius-field);
+  background:var(--ds-surface); color:var(--ds-muted);
+  transition:border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.table-filter-compact:hover { border-color:#93aac4; }
+.table-filter-compact:focus-within { border-color:var(--ds-primary); box-shadow:0 0 0 1px var(--ds-primary); }
+.table-filter-compact > svg { flex:none; }
+.table-filter-compact .choice-select { flex:1; min-width:0; }
+.table-filter-compact .choice-trigger {
+  width:100%; min-height:32px; padding:0 2px 0 0; gap:6px;
+  border:0; border-radius:0; background:transparent; box-shadow:none;
+  color:#334d67; font-size:12.5px; font-weight:550;
+}
+.table-filter-compact .choice-trigger:hover:not(:disabled),
+.table-filter-compact .choice-trigger[aria-expanded="true"] {
+  background:transparent; border-color:transparent; color:var(--ds-primary);
+}
+/* El foco se dibuja en el contorno del filtro, no dentro del desplegable. */
+.main .table-filter-compact .choice-trigger:focus-visible { outline:none; }
+.table-filter-compact .choice-menu { min-width:210px; }
+.table-filter-compact.filter-active { border-color:#7aa3d4; background:var(--ds-primary-tint); color:#1e5aa8; }
+.table-filter-compact.filter-active .choice-trigger { color:#134a91; font-weight:600; }
+
+@media (max-width: 1150px) {
+  .table-search { flex:1 1 100%; max-width:none; }
+}
+@media (max-width: 900px) {
+  .table-search { flex:1 1 100%; max-width:none; }
+  .table-filter-compact { flex:1 1 160px; max-width:none; }
+}
+@media (max-width: 700px) {
+  .table-filter-compact { flex:1 1 100%; max-width:none; }
+}
+
+.drawer-body { overflow-wrap:anywhere; }
+}
+
+/* El control de pilares conserva la selección y el foco de Cloudscape. */
+.pillar-view-switch [class*="awsui_segment-part_"] {
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+.pillar-view-switch button[class*="awsui_segment_"]::after { display: none; }
+.pillar-view-switch button[aria-pressed="false"][class*="awsui_segment_"]:not(:hover) {
+  background: transparent;
+}
+
+/* Las etiquetas con iconos sustituyen al eje de categorías solo en este gráfico. */
+.pillar-coverage-chart [class*="awsui_labels-inline-start_"] { display: none !important; }
+.measurement-bar :is([class*="awsui_labels-inline-start_"], [class*="awsui_labels-block-end_"], line[class*="awsui_grid_"]) {
+  display: none !important;
+}
+.measurement-bar svg[role="application"] { margin-bottom: 0 !important; }
+.measurement-evidence-table [class*="awsui_header-cell-content_"] { padding-inline: 4px; }
+.measurement-evidence-table :is(td, th) > [class*="awsui_body-cell-content_"] { padding-inline: 4px !important; }
+.explorer-immersive .immersive-search {
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  gap: 4px !important;
+}
+.explorer-immersive .immersive-search:focus-within {
+  outline: none !important;
+}
+
+#top-nav img[alt="Morris & Opazo"] { max-height: 19px; }
+@media (max-width: 600px) {
+  #top-nav img[alt="Morris & Opazo"] { max-height: 15px; margin-inline-end: 8px; }
+}

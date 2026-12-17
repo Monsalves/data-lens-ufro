@@ -1,0 +1,413 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadSts",
+      "Effect": "Allow",
+      "Action": [
+        "sts:GetCallerIdentity"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadBedrock",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:GetAgentAlias",
+        "bedrock:GetDataSource",
+        "bedrock:GetInferenceProfile",
+        "bedrock:GetIngestionJob",
+        "bedrock:GetKnowledgeBase",
+        "bedrock:GetKnowledgeBaseDocuments",
+        "bedrock:GetResourcePolicy",
+        "bedrock:ListAgentAliases",
+        "bedrock:ListAgentKnowledgeBases",
+        "bedrock:ListAgentVersions",
+        "bedrock:ListAgents",
+        "bedrock:ListDataSources",
+        "bedrock:ListIngestionJobs",
+        "bedrock:ListKnowledgeBaseDocuments",
+        "bedrock:ListKnowledgeBases",
+        "bedrock:ListTagsForResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadBedrockAgentcore",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:GetAgentRuntimeEndpoint",
+        "bedrock-agentcore:GetGateway",
+        "bedrock-agentcore:GetGatewayTarget",
+        "bedrock-agentcore:GetHarnessEndpoint",
+        "bedrock-agentcore:ListAgentRuntimeEndpoints",
+        "bedrock-agentcore:ListAgentRuntimeVersions",
+        "bedrock-agentcore:ListAgentRuntimes",
+        "bedrock-agentcore:ListGatewayTargets",
+        "bedrock-agentcore:ListGateways",
+        "bedrock-agentcore:ListHarnessEndpoints",
+        "bedrock-agentcore:ListHarnessVersions",
+        "bedrock-agentcore:ListHarnesses"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadS3OwnedBuckets",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation",
+        "s3:GetBucketObjectLockConfiguration",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPolicyStatus",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketTagging",
+        "s3:GetBucketVersioning",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetLifecycleConfiguration",
+        "s3:GetReplicationConfiguration",
+        "s3:ListBucket"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      }
+    },
+    {
+      "Sid": "ReadS3AccountPublicAccess",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetAccountPublicAccessBlock"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadAoss",
+      "Effect": "Allow",
+      "Action": [
+        "aoss:BatchGetCollection",
+        "aoss:BatchGetCollectionGroup",
+        "aoss:BatchGetVpcEndpoint",
+        "aoss:GetAccessPolicy",
+        "aoss:GetIndex",
+        "aoss:GetSecurityPolicy",
+        "aoss:ListAccessPolicies",
+        "aoss:ListSecurityPolicies",
+        "aoss:ListTagsForResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadS3Vectors",
+      "Effect": "Allow",
+      "Action": [
+        "s3vectors:GetIndex",
+        "s3vectors:GetVectorBucket",
+        "s3vectors:GetVectorBucketPolicy",
+        "s3vectors:ListTagsForResource",
+        "s3vectors:ListVectors"
+      ],
+      "Resource": [
+        "arn:aws:s3vectors:*:000000000000:bucket/*",
+        "arn:aws:s3vectors:*:000000000000:bucket/*/index/*"
+      ]
+    },
+    {
+      "Sid": "ReadEc2",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeVpcEndpoints"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ListAccountRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:ListRoles"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadOwnRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListRolePolicies"
+      ],
+      "Resource": "arn:aws:iam::000000000000:role/*"
+    },
+    {
+      "Sid": "ReadOwnAndAwsPolicies",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetPolicy",
+        "iam:GetPolicyVersion"
+      ],
+      "Resource": [
+        "arn:aws:iam::000000000000:policy/*",
+        "arn:aws:iam::aws:policy/*"
+      ]
+    },
+    {
+      "Sid": "ReadKms",
+      "Effect": "Allow",
+      "Action": [
+        "kms:DescribeKey",
+        "kms:GetKeyPolicy",
+        "kms:GetKeyRotationStatus",
+        "kms:ListGrants"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadCloudtrail",
+      "Effect": "Allow",
+      "Action": [
+        "cloudtrail:DescribeTrails",
+        "cloudtrail:GetEventDataStore",
+        "cloudtrail:GetEventSelectors",
+        "cloudtrail:GetTrail",
+        "cloudtrail:GetTrailStatus",
+        "cloudtrail:ListEventDataStores",
+        "cloudtrail:ListTrails"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeDeliveries",
+        "logs:DescribeDeliverySources",
+        "logs:DescribeLogGroups",
+        "logs:GetDeliveryDestination"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadCloudwatch",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:GetMetricData",
+        "cloudwatch:GetMetricStatistics",
+        "cloudwatch:ListMetrics"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadMacie2",
+      "Effect": "Allow",
+      "Action": [
+        "macie2:DescribeBuckets",
+        "macie2:GetFindings",
+        "macie2:GetMacieSession",
+        "macie2:GetResourceProfile",
+        "macie2:ListFindings"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadBackup",
+      "Effect": "Allow",
+      "Action": [
+        "backup:DescribeRecoveryPoint",
+        "backup:GetBackupPlan",
+        "backup:ListCopyJobs",
+        "backup:ListRecoveryPointsByResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadConfig",
+      "Effect": "Allow",
+      "Action": [
+        "config:DescribeDeliveryChannels",
+        "config:DescribeRetentionConfigurations"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadGuardduty",
+      "Effect": "Allow",
+      "Action": [
+        "guardduty:GetMalwareProtectionPlan",
+        "guardduty:ListMalwareProtectionPlans"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyS3BucketsOutsideAccount",
+      "Effect": "Deny",
+      "Action": [
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation",
+        "s3:GetBucketObjectLockConfiguration",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPolicyStatus",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketTagging",
+        "s3:GetBucketVersioning",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetLifecycleConfiguration",
+        "s3:GetReplicationConfiguration",
+        "s3:ListBucket"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "s3:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyOtherAccountRoles",
+      "Effect": "Deny",
+      "Action": [
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListRolePolicies"
+      ],
+      "NotResource": "arn:aws:iam::000000000000:role/*"
+    },
+    {
+      "Sid": "DenyOtherAccountPolicies",
+      "Effect": "Deny",
+      "Action": [
+        "iam:GetPolicy",
+        "iam:GetPolicyVersion"
+      ],
+      "NotResource": [
+        "arn:aws:iam::000000000000:policy/*",
+        "arn:aws:iam::aws:policy/*"
+      ]
+    },
+    {
+      "Sid": "DenyOtherAccountVectors",
+      "Effect": "Deny",
+      "Action": [
+        "s3vectors:GetIndex",
+        "s3vectors:GetVectorBucket",
+        "s3vectors:GetVectorBucketPolicy",
+        "s3vectors:ListTagsForResource",
+        "s3vectors:ListVectors"
+      ],
+      "NotResource": [
+        "arn:aws:s3vectors:*:000000000000:bucket/*",
+        "arn:aws:s3vectors:*:000000000000:bucket/*/index/*"
+      ]
+    },
+    {
+      "Sid": "DenyOutsideDiagnosticAllowlist",
+      "Effect": "Deny",
+      "NotAction": [
+        "aoss:BatchGetCollection",
+        "aoss:BatchGetCollectionGroup",
+        "aoss:BatchGetVpcEndpoint",
+        "aoss:GetAccessPolicy",
+        "aoss:GetIndex",
+        "aoss:GetSecurityPolicy",
+        "aoss:ListAccessPolicies",
+        "aoss:ListSecurityPolicies",
+        "aoss:ListTagsForResource",
+        "backup:DescribeRecoveryPoint",
+        "backup:GetBackupPlan",
+        "backup:ListCopyJobs",
+        "backup:ListRecoveryPointsByResource",
+        "bedrock-agentcore:GetAgentRuntimeEndpoint",
+        "bedrock-agentcore:GetGateway",
+        "bedrock-agentcore:GetGatewayTarget",
+        "bedrock-agentcore:GetHarnessEndpoint",
+        "bedrock-agentcore:ListAgentRuntimeEndpoints",
+        "bedrock-agentcore:ListAgentRuntimeVersions",
+        "bedrock-agentcore:ListAgentRuntimes",
+        "bedrock-agentcore:ListGatewayTargets",
+        "bedrock-agentcore:ListGateways",
+        "bedrock-agentcore:ListHarnessEndpoints",
+        "bedrock-agentcore:ListHarnessVersions",
+        "bedrock-agentcore:ListHarnesses",
+        "bedrock:GetAgentAlias",
+        "bedrock:GetDataSource",
+        "bedrock:GetInferenceProfile",
+        "bedrock:GetIngestionJob",
+        "bedrock:GetKnowledgeBase",
+        "bedrock:GetKnowledgeBaseDocuments",
+        "bedrock:GetResourcePolicy",
+        "bedrock:ListAgentAliases",
+        "bedrock:ListAgentKnowledgeBases",
+        "bedrock:ListAgentVersions",
+        "bedrock:ListAgents",
+        "bedrock:ListDataSources",
+        "bedrock:ListIngestionJobs",
+        "bedrock:ListKnowledgeBaseDocuments",
+        "bedrock:ListKnowledgeBases",
+        "bedrock:ListTagsForResource",
+        "cloudtrail:DescribeTrails",
+        "cloudtrail:GetEventDataStore",
+        "cloudtrail:GetEventSelectors",
+        "cloudtrail:GetTrail",
+        "cloudtrail:GetTrailStatus",
+        "cloudtrail:ListEventDataStores",
+        "cloudtrail:ListTrails",
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:GetMetricData",
+        "cloudwatch:GetMetricStatistics",
+        "cloudwatch:ListMetrics",
+        "config:DescribeDeliveryChannels",
+        "config:DescribeRetentionConfigurations",
+        "ec2:DescribeVpcEndpoints",
+        "guardduty:GetMalwareProtectionPlan",
+        "guardduty:ListMalwareProtectionPlans",
+        "iam:GetPolicy",
+        "iam:GetPolicyVersion",
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListRolePolicies",
+        "iam:ListRoles",
+        "kms:DescribeKey",
+        "kms:GetKeyPolicy",
+        "kms:GetKeyRotationStatus",
+        "kms:ListGrants",
+        "logs:DescribeDeliveries",
+        "logs:DescribeDeliverySources",
+        "logs:DescribeLogGroups",
+        "logs:GetDeliveryDestination",
+        "macie2:DescribeBuckets",
+        "macie2:GetFindings",
+        "macie2:GetMacieSession",
+        "macie2:GetResourceProfile",
+        "macie2:ListFindings",
+        "s3:GetAccountPublicAccessBlock",
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation",
+        "s3:GetBucketObjectLockConfiguration",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPolicyStatus",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketTagging",
+        "s3:GetBucketVersioning",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetLifecycleConfiguration",
+        "s3:GetReplicationConfiguration",
+        "s3:ListBucket",
+        "s3vectors:GetIndex",
+        "s3vectors:GetVectorBucket",
+        "s3vectors:GetVectorBucketPolicy",
+        "s3vectors:ListTagsForResource",
+        "s3vectors:ListVectors",
+        "sts:GetCallerIdentity"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

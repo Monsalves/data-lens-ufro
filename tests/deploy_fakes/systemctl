@@ -1,0 +1,4 @@
+#!/bin/sh
+# Guarda de seguridad: las pruebas nunca deben ejecutar el bootstrap real ni tocar el host.
+echo "$0 $*: el bootstrap real no debe ejecutarse en las pruebas" >&2
+exit 99

@@ -1,0 +1,6 @@
+const priorities:Record<string,{label:string;order:number}>={high:{label:'Alta',order:0},medium:{label:'Media',order:1},low:{label:'Baja',order:2},undetermined:{label:'Sin determinar',order:3}};
+const getPriority=(p:string)=>Object.prototype.hasOwnProperty.call(priorities,p)?priorities[p]:priorities.undetermined;
+export const priorityLabel=(p:string)=>getPriority(p).label;
+export const priorityOrder=(p:string)=>getPriority(p).order;
+export function PriorityIcon({priority,size=16}:{priority:string;size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{priority==='high'?<><path d="m5 14 7-7 7 7"/><path d="m5 20 7-7 7 7"/></>:priority==='medium'?<><path d="M5 9h14"/><path d="M5 15h14"/></>:priority==='low'?<path d="m5 9 7 7 7-7"/>:<><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/><path d="M12 16h.01"/></>}</svg>}
+export function PriorityMark({priority}:{priority:string}){return <span className={'spark priority-mark '+(Object.prototype.hasOwnProperty.call(priorities,priority)?priority:'undetermined')} aria-hidden="true"><PriorityIcon priority={priority} size={21}/></span>}

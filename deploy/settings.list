@@ -1,0 +1,27 @@
+# Fuente única de los ajustes de despliegue que viajan desde GitHub hasta la
+# instancia. Los lee deploy/render_env.py (en el runner, con Python) y
+# deploy/remote/lib.sh (en la instancia, con Bash). Ninguno es un secreto.
+#
+# Formato: NOMBRE  required|optional  EXPRESIÓN_REGULAR_ERE  [= valor por defecto]
+# La expresión se aplica al valor completo (anclada). Debe ser ERE válida tanto
+# para Python `re` como para `[[ =~ ]]` de Bash: sin clases POSIX ni \d.
+# El valor por defecto se escribe tras " => " al final de la línea.
+#
+# Sin comillas simples, saltos de línea ni caracteres de control en ningún valor.
+
+DATA_LENS_PUBLIC_IPV4                required  ([0-9]{1,3}\.){3}[0-9]{1,3}
+DATA_LENS_COGNITO_USER_POOL_ID       required  [a-z]{2}(-[a-z0-9]+)+-[0-9]+_[A-Za-z0-9]+
+DATA_LENS_COGNITO_CLIENT_ID          required  [A-Za-z0-9_+]{1,128}
+DATA_LENS_COGNITO_DOMAIN             required  https://[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?
+DATA_LENS_COGNITO_GROUP              required  [A-Za-z0-9_.+=@-]{1,128}
+DATA_LENS_BEDROCK_INFERENCE_REGION   required  [a-z]{2}(-[a-z0-9]+)+-[0-9]+
+DATA_LENS_BEDROCK_MODEL_ID           required  [A-Za-z0-9._:/-]{1,512}
+DATA_LENS_BEDROCK_ROLE_ARN           required  arn:aws:iam::[0-9]{12}:role/([A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9_+=,.@-]{1,64}
+DATA_LENS_BEDROCK_ALLOWED_MODELS     required  [A-Za-z0-9._:/,-]{1,4096}
+DATA_LENS_COGNITO_SCOPE              optional  [A-Za-z0-9_./: -]{1,200} => openid profile email
+DATA_LENS_INFERENCE_MAX_ACTIVE_RUNS  optional  [1-4] => 2
+DATA_LENS_INFERENCE_LIMITS_JSON      optional  \{[A-Za-z0-9_":, .{}-]*\} => {}
+DATA_LENS_CONNECTION_TTL_SECONDS     optional  [0-9]{1,5} => 3600
+DATA_LENS_LETSENCRYPT_EMAIL          optional  [A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
+DATA_LENS_LETSENCRYPT_STAGING        optional  true|false => false
+DATA_LENS_REQUIRE_DATA_MOUNT         optional  true|false => false

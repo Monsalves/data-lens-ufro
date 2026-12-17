@@ -1,0 +1,6 @@
+# Encabezados del frontend estático (CSP compatible con Cognito PKCE y Cloudscape).
+# El contenedor lo renderiza como /etc/nginx/conf.d/security-headers.inc.
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' ${DATA_LENS_COGNITO_DOMAIN}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "no-referrer" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;

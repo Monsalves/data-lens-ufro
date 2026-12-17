@@ -1,0 +1,16 @@
+{
+  "model_id": "global.anthropic.claude-sonnet-5-5",
+  "reasoning_effort": "high",
+  "documentation_mcp": "documentation",
+  "verifier_model_id": "us.amazon.nova-lite-v1:0",
+  "prompt_caching": true,
+  "limits": {
+    "max_rounds": 12,
+    "max_queries": 10,
+    "max_seconds": 600,
+    "read_timeout_seconds": 120,
+    "max_total_tokens": 256000,
+    "max_output_tokens": 8192,
+    "max_estimated_cost_usd": 0.5
+  }
+}

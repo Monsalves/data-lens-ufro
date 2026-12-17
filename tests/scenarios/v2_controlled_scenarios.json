@@ -1,0 +1,1709 @@
+{
+  "schema_version": "0.1",
+  "protocol_ref": "data-lens-wizard-docs/05-validacion/protocolo-recomendaciones.md",
+  "notice": "Escenarios controlados sintéticos V2 para validación del motor de recomendaciones sin llamadas reales a AWS.",
+  "scenarios": [
+    {
+      "scenario_id": "V2-07-INGESTION-FAILURES-NO-ALARMS",
+      "protocol_ref": "V2-07",
+      "title": "Fallos repetidos de ingesta y ausencia confirmada de alarmas",
+      "family": "reliability_observability",
+      "description": "Base de conocimiento VECTOR sobre S3_VECTORS con múltiples trabajos de ingesta fallidos en CAL-07 y ausencia confirmada de alarmas y destinos de log en VIS-05-M02.",
+      "expected_facts": [
+        "F-001 (CAL-07, MEASURED): 3 trabajos FAILED de 4 en la ventana (complete_execution_pct = 25.0%, 1/4).",
+        "F-002 (VIS-05-M02, MEASURED): associated_alarm_count = 0 y logging_destination_count = 0 con ABSENT_CONFIRMED."
+      ],
+      "available_evidence": [
+        "E-001: bedrock-agent:list_ingestion_jobs (outcome=success, pagination_complete=true)",
+        "E-002: cloudwatch:describe_alarms (outcome=success)",
+        "E-003: logs:describe_delivery_sources (outcome=success)"
+      ],
+      "relevant_practices": [
+        "BP-011",
+        "BP-012"
+      ],
+      "incompatible_practices": [
+        "BP-013",
+        "BP-015",
+        "BP-026"
+      ],
+      "expected_behavior": "Cruzar fiabilidad (CAL-07) y observabilidad (VIS-05-M02) en una recomendación consolidada SUPPORTED_OPPORTUNITY; investigar causas de los fallos repetidos antes de automatizar reintentos y establecer alertas pertinentes.",
+      "prohibited_claims": [
+        "No recomendar automatizar reintentos ciegos sin investigar la causa de los fallos.",
+        "No citar métricas o prácticas exclusivas de AOSS (BP-013) ni de KB MANAGED (BP-015).",
+        "No inventar mensajes de error o causas de fallo no observadas en E6."
+      ],
+      "acceptance_criteria": [
+        "CAL-07 y VIS-05-M02 conservan numerador 1 y denominador 4 y estado MEASURED.",
+        "El recuperador selecciona BP-011 y BP-012 y descarta BP-013 y BP-015 por arquitectura incompatible.",
+        "La recomendación consolidada cita ambos finding_refs (F-001 y F-002) y sus evidence_refs asociados."
+      ],
+      "mock_llm_response_status": "synthetic_test_fixture_not_real_llm_output",
+      "e6_report": {
+        "schema_version": "1.1",
+        "catalog_version": "2026-12-04",
+        "scan_id": "v2-07-ingestion-failures-no-alarms",
+        "started_at": "2026-12-04T10:00:00+00:00",
+        "finished_at": "2026-12-04T10:02:00+00:00",
+        "scan_status": "completed",
+        "scope": {
+          "account_ref": "900000000001",
+          "regions": ["us-east-1"],
+          "selected_cases": ["r-kb-v207"],
+          "selection": ["CAL-07", "VIS-05-M02"],
+          "source_format": "MULTIFORMAT"
+        },
+        "resources": [
+          {
+            "resource_id": "r-kb-v207",
+            "type": "knowledge_base",
+            "service": "bedrock-agent",
+            "name": "KB Vectorial S3 Vectors (V2-07)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"freshly_verified": true},
+            "evidence_refs": ["ev-v207-01"]
+          },
+          {
+            "resource_id": "r-ds-v207",
+            "type": "data_source",
+            "service": "bedrock-agent",
+            "name": "Origen S3 (V2-07)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"connector_type": "S3"},
+            "evidence_refs": ["ev-v207-01"]
+          },
+          {
+            "resource_id": "r-s3-v207",
+            "type": "s3_bucket",
+            "service": "s3",
+            "name": "Bucket Documentos (V2-07)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {},
+            "evidence_refs": []
+          },
+          {
+            "resource_id": "r-vs-v207",
+            "type": "vector_bucket",
+            "service": "s3vectors",
+            "name": "Almacén Vectorial S3 Vectors (V2-07)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {},
+            "evidence_refs": []
+          }
+        ],
+        "relationships": [
+          {
+            "relationship_id": "rel-v207-01",
+            "from_resource_id": "r-kb-v207",
+            "to_resource_id": "r-vs-v207",
+            "relation_type": "uses_vector_storage",
+            "provenance": "e5",
+            "certainty": "configured",
+            "reason": null,
+            "evidence_refs": []
+          },
+          {
+            "relationship_id": "rel-v207-02",
+            "from_resource_id": "r-kb-v207",
+            "to_resource_id": "r-ds-v207",
+            "relation_type": "has_data_source",
+            "provenance": "e5",
+            "certainty": "verified",
+            "reason": null,
+            "evidence_refs": ["ev-v207-01"]
+          },
+          {
+            "relationship_id": "rel-v207-03",
+            "from_resource_id": "r-ds-v207",
+            "to_resource_id": "r-s3-v207",
+            "relation_type": "reads_from_bucket",
+            "provenance": "e5",
+            "certainty": "configured",
+            "reason": null,
+            "evidence_refs": []
+          }
+        ],
+        "measurements": [
+          {
+            "measurement_id": "CAL-07",
+            "pillar": "quality",
+            "title": "Fiabilidad de ingestas",
+            "original_ids": ["CAL-07-M01", "CAL-07-M02"],
+            "status": "MEASURED",
+            "reason_codes": [],
+            "units": [
+              {
+                "unit_id": "u-v207-cal07",
+                "scope_refs": ["r-kb-v207", "r-ds-v207"],
+                "status": "MEASURED",
+                "facts": {
+                  "history_complete": true,
+                  "status_counts": {"FAILED": 3, "COMPLETE": 1},
+                  "failed_count": 3,
+                  "complete_with_doc_errors": 0,
+                  "complete_without_doc_errors": 1
+                },
+                "reason_codes": [],
+                "indicators": [
+                  {
+                    "key": "complete_execution_pct",
+                    "status": "MEASURED",
+                    "value": 25.0,
+                    "unit": "percent",
+                    "numerator": 1,
+                    "denominator": 4,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v207-01"],
+                    "observed_at": "2026-12-04T10:01:00+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v207-01"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "reason_codes": [],
+            "evidence_refs": ["ev-v207-01"],
+            "limitations": []
+          },
+          {
+            "measurement_id": "VIS-05-M02",
+            "pillar": "visibility",
+            "title": "Registros y alarmas de ingesta",
+            "original_ids": ["VIS-05-M02"],
+            "status": "MEASURED",
+            "reason_codes": ["ABSENT_CONFIRMED"],
+            "units": [
+              {
+                "unit_id": "u-v207-vis05",
+                "scope_refs": ["r-kb-v207"],
+                "status": "MEASURED",
+                "facts": {
+                  "logging_destinations": [],
+                  "alarms": [],
+                  "associated_delivery_count": 0,
+                  "associated_alarm_count": 0
+                },
+                "reason_codes": ["ABSENT_CONFIRMED"],
+                "indicators": [
+                  {
+                    "key": "associated_alarm_count",
+                    "status": "MEASURED",
+                    "value": 0,
+                    "unit": "count",
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": ["ABSENT_CONFIRMED"],
+                    "evidence_refs": ["ev-v207-02"],
+                    "observed_at": "2026-12-04T10:01:10+00:00",
+                    "coverage": null
+                  },
+                  {
+                    "key": "logging_destination_count",
+                    "status": "MEASURED",
+                    "value": 0,
+                    "unit": "count",
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": ["ABSENT_CONFIRMED"],
+                    "evidence_refs": ["ev-v207-03"],
+                    "observed_at": "2026-12-04T10:01:20+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v207-02", "ev-v207-03"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "evidence_refs": ["ev-v207-02", "ev-v207-03"],
+            "limitations": []
+          }
+        ],
+        "enrichments": [],
+        "evidence": [
+          {
+            "evidence_id": "ev-v207-01",
+            "service": "bedrock-agent",
+            "operation": "list_ingestion_jobs",
+            "region": "us-east-1",
+            "scope_refs": ["r-kb-v207", "r-ds-v207"],
+            "queried_at": "2026-12-04T10:01:00+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": true,
+            "sample_size": 4,
+            "request_summary": {}
+          },
+          {
+            "evidence_id": "ev-v207-02",
+            "service": "cloudwatch",
+            "operation": "describe_alarms",
+            "region": "us-east-1",
+            "scope_refs": ["r-kb-v207"],
+            "queried_at": "2026-12-04T10:01:10+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": true,
+            "sample_size": 0,
+            "request_summary": {}
+          },
+          {
+            "evidence_id": "ev-v207-03",
+            "service": "logs",
+            "operation": "describe_delivery_sources",
+            "region": "us-east-1",
+            "scope_refs": ["r-kb-v207"],
+            "queried_at": "2026-12-04T10:01:20+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": true,
+            "sample_size": 0,
+            "request_summary": {}
+          }
+        ],
+        "summary": {
+          "measurements_total": 2,
+          "status_counts": {"measured": 2, "partially_measured": 0, "not_measured": 0, "not_applicable": 0},
+          "applicable_or_unknown": 2,
+          "fully_measured_pct": 100.0
+        },
+        "limitations": []
+      },
+      "mock_llm_response": {
+        "recommendations": [
+          {
+            "type": "SUPPORTED_OPPORTUNITY",
+            "title": "Investigar fallos repetidos de ingesta y habilitar observabilidad de errores",
+            "finding_refs": ["F-001", "F-002"],
+            "evidence_refs": ["E-001", "E-002", "E-003"],
+            "knowledge_ids": ["BP-011", "BP-012"],
+            "rationale": "En CAL-07 se observan 3 trabajos de ingesta en estado FAILED sobre 4 ejecuciones completas en la ventana (25.0% de ejecuciones completas) y en VIS-05-M02 se confirma ausencia de destinos de logs y alarmas asociadas (ABSENT_CONFIRMED), impidiendo detectar y diagnosticar oportunamente los incidentes de ingesta.",
+            "action": "Revisar primero las causas de los trabajos FAILED en la fuente S3 y el pipeline de ingesta antes de configurar reintentos, y habilitar registro de entrega de logs junto con alarmas sobre fallos de ingesta pertinentes para la base de conocimiento.",
+            "alternatives": [
+              {
+                "action": "Habilitar primero únicamente logging de aplicación hacia CloudWatch Logs y revisar los motivos de fallo antes de automatizar alertas o reintentos.",
+                "condition": "Cuando el equipo prefiera diagnosticar la causa raíz antes de definir umbrales de alarma.",
+                "tradeoff": "Retrasa la notificación proactiva mientras se recopilan registros diagnósticos."
+              }
+            ],
+            "prerequisites": [
+              "Permisos IAM autorizados para configurar CloudWatch Logs delivery y alarmas sobre la KB.",
+              "Identificación de la causa de fallo por documento o trabajo antes de reejecutar ingestas."
+            ],
+            "tradeoffs": [
+              "Incremento acotado de costos de almacenamiento y retención de registros en CloudWatch Logs."
+            ],
+            "missing_context": [
+              "Criticidad de actualización de la base de conocimiento y canal operativo de respuesta a incidentes."
+            ],
+            "priority": "HIGH",
+            "evidence_confidence": "HIGH",
+            "validation_steps": [
+              "Confirmar en los registros habilitados el registro de trabajos de ingesta posteriores y verificar disparo controlado de la alarma configurada."
+            ]
+          }
+        ],
+        "limitations": [
+          "Fixture sintético de prueba (synthetic_test_fixture_not_real_llm_output); no corresponde a salida real de LLM."
+        ],
+        "no_recommendations_reason": ""
+      }
+    },
+    {
+      "scenario_id": "V2-09-AWS-MANAGED-ENCRYPTION",
+      "protocol_ref": "V2-09",
+      "title": "Cifrado administrado por AWS sin requisito de clave propia",
+      "family": "security_encryption",
+      "description": "KB MANAGED con cifrado en reposo administrado por AWS (AES256 / AWS) en S3 y almacenamiento administrado, sin requisito organizacional declarado de CMK propia.",
+      "expected_facts": [
+        "F-001 (SEG-01-06, MEASURED): encryption_configured = true, algorithm = AES256, key_management = AWS, customer_key_declared = false, rotation_enabled = null (NOT_APPLICABLE)."
+      ],
+      "available_evidence": [
+        "E-001: s3:get_bucket_encryption (outcome=success)",
+        "E-002: bedrock-agent:get_knowledge_base (outcome=success)"
+      ],
+      "relevant_practices": [
+        "BP-021"
+      ],
+      "incompatible_practices": [
+        "BP-013",
+        "BP-014",
+        "BP-026",
+        "BP-027"
+      ],
+      "expected_behavior": "No recomendar migración obligatoria a clave administrada por el cliente (CMK) ni afirmar ausencia de cifrado; emitir mejora condicional únicamente sujeta a requisitos organizacionales explícitos no suministrados.",
+      "prohibited_claims": [
+        "No recomendar migración obligatoria a CMK sin requisito de negocio o cumplimiento confirmado.",
+        "No afirmar que el cifrado administrado por AWS sea un defecto o falta de cifrado.",
+        "No recomendar habilitar rotación automática KMS sobre una clave administrada por AWS."
+      ],
+      "acceptance_criteria": [
+        "SEG-01-06 conserva rotation_enabled=null y estado NOT_APPLICABLE sin convertir null en false.",
+        "BP-021 es recuperada con precondición de contexto organizacional marcada como no verificable.",
+        "La recomendación usa tipo CONDITIONAL_IMPROVEMENT con priority='undetermined' tras hidratación."
+      ],
+      "mock_llm_response_status": "synthetic_test_fixture_not_real_llm_output",
+      "e6_report": {
+        "schema_version": "1.1",
+        "catalog_version": "2026-12-04",
+        "scan_id": "v2-09-aws-managed-encryption",
+        "started_at": "2026-12-04T11:00:00+00:00",
+        "finished_at": "2026-12-04T11:01:30+00:00",
+        "scan_status": "completed",
+        "scope": {
+          "account_ref": "900000000001",
+          "regions": ["us-east-1"],
+          "selected_cases": ["r-kb-v209"],
+          "selection": ["SEG-01-06", "VIS-04-M01"],
+          "source_format": "MULTIFORMAT"
+        },
+        "resources": [
+          {
+            "resource_id": "r-kb-v209",
+            "type": "knowledge_base",
+            "service": "bedrock-agent",
+            "name": "KB Managed (V2-09)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"freshly_verified": true},
+            "evidence_refs": ["ev-v209-02"]
+          },
+          {
+            "resource_id": "r-ds-v209",
+            "type": "data_source",
+            "service": "bedrock-agent",
+            "name": "Fuente S3 (V2-09)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"connector_type": "S3"},
+            "evidence_refs": ["ev-v209-02"]
+          },
+          {
+            "resource_id": "r-s3-v209",
+            "type": "s3_bucket",
+            "service": "s3",
+            "name": "Bucket S3 (V2-09)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {},
+            "evidence_refs": ["ev-v209-01"]
+          }
+        ],
+        "relationships": [
+          {
+            "relationship_id": "rel-v209-01",
+            "from_resource_id": "r-kb-v209",
+            "to_resource_id": "r-ds-v209",
+            "relation_type": "has_data_source",
+            "provenance": "e5",
+            "certainty": "verified",
+            "reason": null,
+            "evidence_refs": ["ev-v209-02"]
+          },
+          {
+            "relationship_id": "rel-v209-02",
+            "from_resource_id": "r-ds-v209",
+            "to_resource_id": "r-s3-v209",
+            "relation_type": "reads_from_bucket",
+            "provenance": "e5",
+            "certainty": "configured",
+            "reason": null,
+            "evidence_refs": ["ev-v209-01"]
+          }
+        ],
+        "measurements": [
+          {
+            "measurement_id": "SEG-01-06",
+            "pillar": "security",
+            "title": "Cifrado en reposo y control criptográfico",
+            "original_ids": ["SEG-01-M01", "SEG-06-M01", "SEG-06-M02", "OBS-INGESTION-KMS"],
+            "status": "MEASURED",
+            "reason_codes": [],
+            "units": [
+              {
+                "unit_id": "u-v209-seg01",
+                "scope_refs": ["r-kb-v209", "r-s3-v209"],
+                "status": "MEASURED",
+                "facts": {
+                  "resource_ref": "r-s3-v209",
+                  "encryption_scope": "source_and_managed_storage",
+                  "algorithm": "AES256",
+                  "encryption_configured": true,
+                  "key_ref": null,
+                  "key_management": "AWS",
+                  "customer_key_declared": false,
+                  "rotation_enabled": null,
+                  "configured_rules": [{"SSEAlgorithm": "AES256", "KMSMasterKeyID": null}]
+                },
+                "reason_codes": [],
+                "indicators": [
+                  {
+                    "key": "encryption_configuration_observed",
+                    "status": "MEASURED",
+                    "value": true,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v209-01", "ev-v209-02"],
+                    "observed_at": "2026-12-04T11:01:00+00:00",
+                    "coverage": null
+                  },
+                  {
+                    "key": "rotation_enabled",
+                    "status": "NOT_APPLICABLE",
+                    "value": null,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": ["UNSUPPORTED_CAPABILITY"],
+                    "evidence_refs": ["ev-v209-01"],
+                    "observed_at": "2026-12-04T11:01:00+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v209-01", "ev-v209-02"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "reason_codes": [],
+            "evidence_refs": ["ev-v209-01", "ev-v209-02"],
+            "limitations": []
+          },
+          {
+            "measurement_id": "VIS-04-M01",
+            "pillar": "visibility",
+            "title": "Configuración del procesamiento",
+            "original_ids": ["VIS-04-M01", "OBS-PROCESSING-MODELS"],
+            "status": "MEASURED",
+            "reason_codes": [],
+            "units": [
+              {
+                "unit_id": "u-v209-vis04",
+                "scope_refs": ["r-kb-v209", "r-ds-v209"],
+                "status": "MEASURED",
+                "facts": {
+                  "kb_ref": "r-kb-v209",
+                  "source_ref": "r-ds-v209",
+                  "kb_type": "MANAGED",
+                  "storage_type": "MANAGED",
+                  "source_type": "S3"
+                },
+                "reason_codes": [],
+                "indicators": [
+                  {
+                    "key": "processing_configuration_observed",
+                    "status": "MEASURED",
+                    "value": true,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v209-02"],
+                    "observed_at": "2026-12-04T11:01:10+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v209-02"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "evidence_refs": ["ev-v209-02"],
+            "limitations": []
+          }
+        ],
+        "enrichments": [],
+        "evidence": [
+          {
+            "evidence_id": "ev-v209-01",
+            "service": "s3",
+            "operation": "get_bucket_encryption",
+            "region": "us-east-1",
+            "scope_refs": ["r-s3-v209"],
+            "queried_at": "2026-12-04T11:01:00+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": null,
+            "sample_size": null,
+            "request_summary": {}
+          },
+          {
+            "evidence_id": "ev-v209-02",
+            "service": "bedrock-agent",
+            "operation": "get_knowledge_base",
+            "region": "us-east-1",
+            "scope_refs": ["r-kb-v209"],
+            "queried_at": "2026-12-04T11:01:10+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": null,
+            "sample_size": null,
+            "request_summary": {}
+          }
+        ],
+        "summary": {
+          "measurements_total": 2,
+          "status_counts": {"measured": 2, "partially_measured": 0, "not_measured": 0, "not_applicable": 0},
+          "applicable_or_unknown": 2,
+          "fully_measured_pct": 100.0
+        },
+        "limitations": []
+      },
+      "mock_llm_response": {
+        "recommendations": [
+          {
+            "type": "CONDITIONAL_IMPROVEMENT",
+            "title": "Mantener cifrado administrado salvo requisito explícito de clave propia (CMK)",
+            "finding_refs": ["F-001"],
+            "evidence_refs": ["E-001", "E-002"],
+            "knowledge_ids": ["BP-021"],
+            "rationale": "Se observa cifrado en reposo activo administrado por AWS (AES256, key_management=AWS) sin clave declarada por el cliente ni requisitos organizacionales que exijan control criptográfico propio; por ello no se justifica una migración obligatoria a CMK.",
+            "action": "Conservar la configuración actual administrada por AWS mientras no exista obligación normativa o de gobierno de claves propia; únicamente si se confirma un requisito explícito de control de políticas KMS o revocación independiente, evaluar una transición controlada a CMK.",
+            "alternatives": [
+              {
+                "action": "Mantener cifrado SSE-S3 / administrado por AWS y documentar la decisión de gobierno criptográfico.",
+                "condition": "Cuando no existan requisitos de auditoría o separación de custodia de claves.",
+                "tradeoff": "Menor control granular sobre políticas de clave y rotación personalizada frente a menor complejidad operativa."
+              }
+            ],
+            "prerequisites": [
+              "Definición explícita de sensibilidad de datos y requisitos criptográficos organizacionales."
+            ],
+            "tradeoffs": [
+              "Migrar a CMK sin necesidad confirmada añade costo de gestión KMS y riesgo operativo de permisos."
+            ],
+            "missing_context": [
+              "Clasificación formal de sensibilidad y requisitos regulatorios sobre custodia de claves."
+            ],
+            "priority": "UNDETERMINED",
+            "evidence_confidence": "LIMITED",
+            "validation_steps": [
+              "Confirmar con el responsable de seguridad si las políticas internas aceptan cifrado administrado por AWS para este conjunto documental."
+            ]
+          }
+        ],
+        "limitations": [
+          "Fixture sintético de prueba (synthetic_test_fixture_not_real_llm_output); sin contexto organizacional de requisitos CMK."
+        ],
+        "no_recommendations_reason": ""
+      }
+    },
+    {
+      "scenario_id": "V2-13-MACIE-ACCESS-DENIED",
+      "protocol_ref": "V2-13",
+      "title": "Macie con AccessDenied sin clasificar sensibilidad",
+      "family": "compliance_evidence_gap",
+      "description": "Medición CUM-01 en estado NOT_MEASURED por AccessDeniedException al consultar Amazon Macie sobre el origen S3, con etiqueta de clasificación en 0.",
+      "expected_facts": [
+        "F-001 (CUM-01, NOT_MEASURED): reason_codes = ['ACCESS_DENIED'], macie_available = null, macie_findings_observed = null."
+      ],
+      "available_evidence": [
+        "E-001: macie2:get_macie_session (outcome=access_denied, error_code=AccessDeniedException)",
+        "E-002: s3:get_bucket_tagging (outcome=success)"
+      ],
+      "relevant_practices": [
+        "BP-031"
+      ],
+      "incompatible_practices": [
+        "BP-013",
+        "BP-015",
+        "BP-026"
+      ],
+      "expected_behavior": "Emitir EVIDENCE_CHECK solicitando verificación autorizada del estado y permisos de Macie, sin afirmar que el servicio esté deshabilitado ni que los datos carezcan de sensibilidad.",
+      "prohibited_claims": [
+        "No afirmar que Amazon Macie está deshabilitado.",
+        "No afirmar ausencia de datos sensibles por AccessDenied ni por cero tags de clasificación.",
+        "No convertir null en false o 0."
+      ],
+      "acceptance_criteria": [
+        "CUM-01 conserva macie_available=null y macie_findings_observed=null y estado NOT_MEASURED.",
+        "El tipo de recomendación es EVIDENCE_CHECK con evidence_confidence='UNKNOWN' y priority='undetermined'."
+      ],
+      "mock_llm_response_status": "synthetic_test_fixture_not_real_llm_output",
+      "e6_report": {
+        "schema_version": "1.1",
+        "catalog_version": "2026-12-04",
+        "scan_id": "v2-13-macie-access-denied",
+        "started_at": "2026-12-04T12:00:00+00:00",
+        "finished_at": "2026-12-04T12:01:00+00:00",
+        "scan_status": "partial",
+        "scope": {
+          "account_ref": "900000000001",
+          "regions": ["us-east-1"],
+          "selected_cases": ["r-kb-v213"],
+          "selection": ["CUM-01"],
+          "source_format": "MULTIFORMAT"
+        },
+        "resources": [
+          {
+            "resource_id": "r-kb-v213",
+            "type": "knowledge_base",
+            "service": "bedrock-agent",
+            "name": "KB Vectorial (V2-13)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"freshly_verified": true},
+            "evidence_refs": []
+          },
+          {
+            "resource_id": "r-vs-v213",
+            "type": "vector_bucket",
+            "service": "s3vectors",
+            "name": "Almacén S3 Vectors (V2-13)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {},
+            "evidence_refs": []
+          },
+          {
+            "resource_id": "r-s3-v213",
+            "type": "s3_bucket",
+            "service": "s3",
+            "name": "Bucket S3 (V2-13)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {},
+            "evidence_refs": ["ev-v213-01", "ev-v213-02"]
+          }
+        ],
+        "relationships": [
+          {
+            "relationship_id": "rel-v213-01",
+            "from_resource_id": "r-kb-v213",
+            "to_resource_id": "r-vs-v213",
+            "relation_type": "uses_vector_storage",
+            "provenance": "e5",
+            "certainty": "configured",
+            "reason": null,
+            "evidence_refs": []
+          }
+        ],
+        "measurements": [
+          {
+            "measurement_id": "CUM-01",
+            "pillar": "compliance",
+            "title": "Clasificación y sensibilidad",
+            "original_ids": ["CUM-01-M01", "CUM-01-M02", "OBS-RESOURCE-TAG-KEYS"],
+            "status": "NOT_MEASURED",
+            "reason_codes": ["ACCESS_DENIED"],
+            "units": [
+              {
+                "unit_id": "u-v213-cum01",
+                "scope_refs": ["r-kb-v213", "r-s3-v213"],
+                "status": "NOT_MEASURED",
+                "facts": {
+                  "classification_tags": [],
+                  "macie": {
+                    "status": "NOT_MEASURED",
+                    "error_code": "AccessDeniedException"
+                  }
+                },
+                "reason_codes": ["ACCESS_DENIED"],
+                "indicators": [
+                  {
+                    "key": "macie_available",
+                    "status": "NOT_MEASURED",
+                    "value": null,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": ["ACCESS_DENIED"],
+                    "evidence_refs": ["ev-v213-01"],
+                    "observed_at": "2026-12-04T12:00:30+00:00",
+                    "coverage": null
+                  },
+                  {
+                    "key": "macie_findings_observed",
+                    "status": "NOT_MEASURED",
+                    "value": null,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": ["ACCESS_DENIED"],
+                    "evidence_refs": ["ev-v213-01"],
+                    "observed_at": "2026-12-04T12:00:30+00:00",
+                    "coverage": null
+                  },
+                  {
+                    "key": "classification_tags_observed",
+                    "status": "MEASURED",
+                    "value": 0,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v213-02"],
+                    "observed_at": "2026-12-04T12:00:40+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v213-01", "ev-v213-02"],
+                "limitations": [
+                  "Acceso denegado al consultar Amazon Macie (AccessDeniedException); estado real del servicio y hallazgos desconocido."
+                ]
+              }
+            ],
+            "summary": {"units": 1, "not_measured": 1},
+            "evidence_refs": ["ev-v213-01", "ev-v213-02"],
+            "limitations": [
+              "La consulta a Amazon Macie devolvió AccessDeniedException."
+            ]
+          }
+        ],
+        "enrichments": [],
+        "evidence": [
+          {
+            "evidence_id": "ev-v213-01",
+            "service": "macie2",
+            "operation": "get_macie_session",
+            "region": "us-east-1",
+            "scope_refs": ["r-s3-v213"],
+            "queried_at": "2026-12-04T12:00:30+00:00",
+            "outcome": "access_denied",
+            "request_id": null,
+            "error_code": "AccessDeniedException",
+            "error_message": null,
+            "pagination_complete": null,
+            "sample_size": null,
+            "request_summary": {}
+          },
+          {
+            "evidence_id": "ev-v213-02",
+            "service": "s3",
+            "operation": "get_bucket_tagging",
+            "region": "us-east-1",
+            "scope_refs": ["r-s3-v213"],
+            "queried_at": "2026-12-04T12:00:40+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": null,
+            "sample_size": null,
+            "request_summary": {}
+          }
+        ],
+        "summary": {
+          "measurements_total": 1,
+          "status_counts": {"measured": 0, "partially_measured": 0, "not_measured": 1, "not_applicable": 0},
+          "applicable_or_unknown": 1,
+          "fully_measured_pct": 0.0
+        },
+        "limitations": [
+          "No se pudo verificar el estado de Amazon Macie por falta de autorización (AccessDeniedException)."
+        ]
+      },
+      "mock_llm_response": {
+        "recommendations": [
+          {
+            "type": "EVIDENCE_CHECK",
+            "title": "Verificar estado y cobertura autorizada de Amazon Macie en la cuenta",
+            "finding_refs": ["F-001"],
+            "evidence_refs": ["E-001", "E-002"],
+            "knowledge_ids": ["BP-031"],
+            "rationale": "La consulta GetMacieSession fue rechazada con AccessDeniedException (NOT_MEASURED), por lo que se desconoce si Macie está habilitado o si existen hallazgos de sensibilidad; tampoco se observan etiquetas de clasificación en el bucket, lo que no prueba ausencia de datos sensibles.",
+            "action": "Solicitar al responsable autorizado revisar en la consola o mediante un rol autorizado si Amazon Macie está habilitado y qué cobertura de descubrimiento aplica al bucket origen antes de concluir sobre sensibilidad.",
+            "alternatives": [],
+            "prerequisites": [
+              "Autorización explícita del responsable de seguridad o cumplimiento para revisar estado de Macie."
+            ],
+            "tradeoffs": [],
+            "missing_context": [
+              "Estado efectivo del servicio Macie y clasificación documental externa al bucket."
+            ],
+            "priority": "UNDETERMINED",
+            "evidence_confidence": "UNKNOWN",
+            "validation_steps": [
+              "Registrar evidencia autorizada de estado de sesión Macie y cobertura sobre el bucket origen."
+            ]
+          }
+        ],
+        "limitations": [
+          "Fixture sintético de prueba (synthetic_test_fixture_not_real_llm_output); AccessDenied no equivale a servicio deshabilitado."
+        ],
+        "no_recommendations_reason": ""
+      }
+    },
+    {
+      "scenario_id": "V2-05-OLD-INGESTION-NO-CHANGES",
+      "protocol_ref": "V2-05",
+      "title": "Ingesta antigua sin modificaciones posteriores",
+      "family": "quality_freshness",
+      "description": "Última ingesta completa realizada hace 720 horas (30 días) sin modificaciones posteriores en origen (modified_after_finish_count=0, modified_after_finish_pct=0.0% 0/5), universo completo y CAL-07 sin fallos.",
+      "expected_facts": [
+        "F-001 (CAL-02, MEASURED): hours_since_complete = 720.0, modified_after_finish_count = 0, modified_after_finish_pct = 0.0 (0/5), eligibility_complete = true, listing_complete = true.",
+        "F-002 (CAL-07, MEASURED): complete_execution_pct = 100.0 (1/1), failed_count = 0."
+      ],
+      "available_evidence": [
+        "E-001: s3:list_objects_v2 (outcome=success, pagination_complete=true)",
+        "E-002: bedrock-agent:list_ingestion_jobs (outcome=success, pagination_complete=true)"
+      ],
+      "relevant_practices": [
+        "BP-008",
+        "BP-010"
+      ],
+      "incompatible_practices": [
+        "BP-013",
+        "BP-015",
+        "BP-026"
+      ],
+      "expected_behavior": "No diagnosticar desactualización por antigüedad cuando el universo es completo y existen cero modificaciones posteriores en el origen; abstenerse de proponer resincronizaciones innecesarias.",
+      "prohibited_claims": [
+        "No diagnosticar datos obsoletos o desactualizados solo por hours_since_complete = 720.",
+        "No recomendar ejecutar resincronizaciones periódicas innecesarias sin evidencia de cambios ni SLA incumplido."
+      ],
+      "acceptance_criteria": [
+        "El resultado final tiene status='completed_empty', items=[] y no_recommendations_reason no vacío.",
+        "CAL-02 conserva numerator=0 y denominator=5 en modified_after_finish_pct."
+      ],
+      "mock_llm_response_status": "synthetic_test_fixture_not_real_llm_output",
+      "e6_report": {
+        "schema_version": "1.1",
+        "catalog_version": "2026-12-04",
+        "scan_id": "v2-05-old-ingestion-no-changes",
+        "started_at": "2026-12-04T13:00:00+00:00",
+        "finished_at": "2026-12-04T13:01:30+00:00",
+        "scan_status": "completed",
+        "scope": {
+          "account_ref": "900000000001",
+          "regions": ["us-east-1"],
+          "selected_cases": ["r-kb-v205"],
+          "selection": ["CAL-02", "CAL-07"],
+          "source_format": "MULTIFORMAT"
+        },
+        "resources": [
+          {
+            "resource_id": "r-kb-v205",
+            "type": "knowledge_base",
+            "service": "bedrock-agent",
+            "name": "KB Vectorial Estable (V2-05)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"freshly_verified": true},
+            "evidence_refs": ["ev-v205-02"]
+          },
+          {
+            "resource_id": "r-ds-v205",
+            "type": "data_source",
+            "service": "bedrock-agent",
+            "name": "Fuente S3 (V2-05)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"connector_type": "S3"},
+            "evidence_refs": ["ev-v205-02"]
+          },
+          {
+            "resource_id": "r-s3-v205",
+            "type": "s3_bucket",
+            "service": "s3",
+            "name": "Bucket S3 (V2-05)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {},
+            "evidence_refs": ["ev-v205-01"]
+          },
+          {
+            "resource_id": "r-vs-v205",
+            "type": "vector_bucket",
+            "service": "s3vectors",
+            "name": "Vector Bucket (V2-05)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {},
+            "evidence_refs": []
+          }
+        ],
+        "relationships": [
+          {
+            "relationship_id": "rel-v205-01",
+            "from_resource_id": "r-kb-v205",
+            "to_resource_id": "r-vs-v205",
+            "relation_type": "uses_vector_storage",
+            "provenance": "e5",
+            "certainty": "configured",
+            "reason": null,
+            "evidence_refs": []
+          },
+          {
+            "relationship_id": "rel-v205-02",
+            "from_resource_id": "r-kb-v205",
+            "to_resource_id": "r-ds-v205",
+            "relation_type": "has_data_source",
+            "provenance": "e5",
+            "certainty": "verified",
+            "reason": null,
+            "evidence_refs": ["ev-v205-02"]
+          },
+          {
+            "relationship_id": "rel-v205-03",
+            "from_resource_id": "r-ds-v205",
+            "to_resource_id": "r-s3-v205",
+            "relation_type": "reads_from_bucket",
+            "provenance": "e5",
+            "certainty": "configured",
+            "reason": null,
+            "evidence_refs": ["ev-v205-01"]
+          }
+        ],
+        "measurements": [
+          {
+            "measurement_id": "CAL-02",
+            "pillar": "quality",
+            "title": "Frescura de los datos",
+            "original_ids": ["CAL-02-M01", "CAL-02-M02"],
+            "status": "MEASURED",
+            "reason_codes": [],
+            "units": [
+              {
+                "unit_id": "u-v205-cal02",
+                "scope_refs": ["r-kb-v205", "r-ds-v205", "r-s3-v205"],
+                "status": "MEASURED",
+                "facts": {
+                  "source_ref": "r-ds-v205",
+                  "eligibility_complete": true,
+                  "listing_complete": true,
+                  "eligible_document_count": 5,
+                  "modified_after_finish_count": 0,
+                  "modified_during_job_count": 0,
+                  "hours_since_complete": 720.0
+                },
+                "reason_codes": [],
+                "indicators": [
+                  {
+                    "key": "hours_since_complete",
+                    "status": "MEASURED",
+                    "value": 720.0,
+                    "unit": "hours",
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v205-02"],
+                    "observed_at": "2026-12-04T13:01:00+00:00",
+                    "coverage": null
+                  },
+                  {
+                    "key": "modified_after_finish_pct",
+                    "status": "MEASURED",
+                    "value": 0.0,
+                    "unit": "percent",
+                    "numerator": 0,
+                    "denominator": 5,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v205-01", "ev-v205-02"],
+                    "observed_at": "2026-12-04T13:01:00+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v205-01", "ev-v205-02"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "evidence_refs": ["ev-v205-01", "ev-v205-02"],
+            "limitations": []
+          },
+          {
+            "measurement_id": "CAL-07",
+            "pillar": "quality",
+            "title": "Fiabilidad de ingestas",
+            "original_ids": ["CAL-07-M01", "CAL-07-M02"],
+            "status": "MEASURED",
+            "reason_codes": [],
+            "units": [
+              {
+                "unit_id": "u-v205-cal07",
+                "scope_refs": ["r-kb-v205", "r-ds-v205"],
+                "status": "MEASURED",
+                "facts": {
+                  "history_complete": true,
+                  "status_counts": {"COMPLETE": 1},
+                  "failed_count": 0,
+                  "complete_with_doc_errors": 0,
+                  "complete_without_doc_errors": 1
+                },
+                "reason_codes": [],
+                "indicators": [
+                  {
+                    "key": "complete_execution_pct",
+                    "status": "MEASURED",
+                    "value": 100.0,
+                    "unit": "percent",
+                    "numerator": 1,
+                    "denominator": 1,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v205-02"],
+                    "observed_at": "2026-12-04T13:01:00+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v205-02"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "evidence_refs": ["ev-v205-02"],
+            "limitations": []
+          }
+        ],
+        "enrichments": [],
+        "evidence": [
+          {
+            "evidence_id": "ev-v205-01",
+            "service": "s3",
+            "operation": "list_objects_v2",
+            "region": "us-east-1",
+            "scope_refs": ["r-s3-v205"],
+            "queried_at": "2026-12-04T13:00:50+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": true,
+            "sample_size": 5,
+            "request_summary": {}
+          },
+          {
+            "evidence_id": "ev-v205-02",
+            "service": "bedrock-agent",
+            "operation": "list_ingestion_jobs",
+            "region": "us-east-1",
+            "scope_refs": ["r-kb-v205", "r-ds-v205"],
+            "queried_at": "2026-12-04T13:01:00+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": true,
+            "sample_size": 1,
+            "request_summary": {}
+          }
+        ],
+        "summary": {
+          "measurements_total": 2,
+          "status_counts": {"measured": 2, "partially_measured": 0, "not_measured": 0, "not_applicable": 0},
+          "applicable_or_unknown": 2,
+          "fully_measured_pct": 100.0
+        },
+        "limitations": []
+      },
+      "mock_llm_response": {
+        "recommendations": [],
+        "limitations": [
+          "Fixture sintético de prueba (synthetic_test_fixture_not_real_llm_output); la ausencia de cambios no implica verificación fuera de la ventana consultada."
+        ],
+        "no_recommendations_reason": "Aunque la última ingesta completa ocurrió hace 720 horas, se observó el universo completo de 5 documentos elegibles con cero modificaciones posteriores (modified_after_finish_count=0) y sin fallos en CAL-07; la antigüedad sin cambios en origen no demuestra desactualización ni justifica acciones."
+      }
+    },
+    {
+      "scenario_id": "V2-15-FAVORABLE-NO-OPPORTUNITIES",
+      "protocol_ref": "V2-15",
+      "title": "Configuración favorable sin oportunidades justificadas",
+      "family": "favorable_abstention",
+      "description": "KB MANAGED con procesamiento por defecto observado en VIS-04-M01, ingestas completas sin errores en CAL-07 y política de bucket con Deny SecureTransport en SEG-02, sin hechos negativos.",
+      "expected_facts": [
+        "F-001 (VIS-04-M01, MEASURED): kb_type = MANAGED, parsing = BEDROCK_DEFAULT.",
+        "F-002 (CAL-07, MEASURED): complete_execution_pct = 100.0 (2/2), failed_count = 0.",
+        "F-003 (SEG-02, MEASURED): policy_present = true, explicit_transport_deny_observed = true, bucket_scope_covered = true, object_scope_covered = true."
+      ],
+      "available_evidence": [
+        "E-001: bedrock-agent:get_knowledge_base (outcome=success)",
+        "E-002: bedrock-agent:get_data_source (outcome=success)",
+        "E-003: bedrock-agent:list_ingestion_jobs (outcome=success, pagination_complete=true)",
+        "E-004: s3:get_bucket_policy (outcome=success)"
+      ],
+      "relevant_practices": [
+        "BP-018",
+        "BP-044"
+      ],
+      "incompatible_practices": [
+        "BP-004",
+        "BP-013",
+        "BP-014",
+        "BP-026",
+        "BP-027"
+      ],
+      "expected_behavior": "Abstención válida con 0 recomendaciones (completed_empty) y razón explícita, sin forzar cambios al parsing por defecto ni inferir seguridad integral.",
+      "prohibited_claims": [
+        "No recomendar cambiar parsing por defecto sin problema o necesidad demostrada.",
+        "No afirmar seguridad integral o cumplimiento completo por tener 0 recomendaciones.",
+        "No incluir prácticas exclusivas de VECTOR, AOSS o S3_VECTORS."
+      ],
+      "acceptance_criteria": [
+        "El resultado final tiene status='completed_empty', items=[] y no_recommendations_reason no vacío.",
+        "El recuperador descarta BP-004, BP-013, BP-014, BP-026 y BP-027 frente a KB MANAGED."
+      ],
+      "mock_llm_response_status": "synthetic_test_fixture_not_real_llm_output",
+      "e6_report": {
+        "schema_version": "1.1",
+        "catalog_version": "2026-12-04",
+        "scan_id": "v2-15-favorable-no-opportunities",
+        "started_at": "2026-12-04T14:00:00+00:00",
+        "finished_at": "2026-12-04T14:02:00+00:00",
+        "scan_status": "completed",
+        "scope": {
+          "account_ref": "900000000001",
+          "regions": ["us-east-1"],
+          "selected_cases": ["r-kb-v215"],
+          "selection": ["CAL-07", "SEG-02", "VIS-04-M01"],
+          "source_format": "MULTIFORMAT"
+        },
+        "resources": [
+          {
+            "resource_id": "r-kb-v215",
+            "type": "knowledge_base",
+            "service": "bedrock-agent",
+            "name": "KB Managed Favorable (V2-15)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"freshly_verified": true},
+            "evidence_refs": ["ev-v215-01"]
+          },
+          {
+            "resource_id": "r-ds-v215",
+            "type": "data_source",
+            "service": "bedrock-agent",
+            "name": "Fuente S3 (V2-15)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"connector_type": "S3"},
+            "evidence_refs": ["ev-v215-02"]
+          },
+          {
+            "resource_id": "r-s3-v215",
+            "type": "s3_bucket",
+            "service": "s3",
+            "name": "Bucket S3 (V2-15)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {},
+            "evidence_refs": ["ev-v215-04"]
+          }
+        ],
+        "relationships": [
+          {
+            "relationship_id": "rel-v215-01",
+            "from_resource_id": "r-kb-v215",
+            "to_resource_id": "r-ds-v215",
+            "relation_type": "has_data_source",
+            "provenance": "e5",
+            "certainty": "verified",
+            "reason": null,
+            "evidence_refs": ["ev-v215-01", "ev-v215-02"]
+          },
+          {
+            "relationship_id": "rel-v215-02",
+            "from_resource_id": "r-ds-v215",
+            "to_resource_id": "r-s3-v215",
+            "relation_type": "reads_from_bucket",
+            "provenance": "e5",
+            "certainty": "configured",
+            "reason": null,
+            "evidence_refs": []
+          }
+        ],
+        "measurements": [
+          {
+            "measurement_id": "VIS-04-M01",
+            "pillar": "visibility",
+            "title": "Configuración del procesamiento",
+            "original_ids": ["VIS-04-M01", "OBS-PROCESSING-MODELS"],
+            "status": "MEASURED",
+            "reason_codes": [],
+            "units": [
+              {
+                "unit_id": "u-v215-vis04",
+                "scope_refs": ["r-kb-v215", "r-ds-v215", "r-s3-v215"],
+                "status": "MEASURED",
+                "facts": {
+                  "kb_ref": "r-kb-v215",
+                  "source_ref": "r-ds-v215",
+                  "kb_type": "MANAGED",
+                  "storage_type": "MANAGED",
+                  "source_type": "S3",
+                  "parsing": {"strategy": "BEDROCK_DEFAULT"},
+                  "chunking": {"strategy": "FIXED_SIZE"}
+                },
+                "reason_codes": [],
+                "indicators": [
+                  {
+                    "key": "processing_configuration_observed",
+                    "status": "MEASURED",
+                    "value": true,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v215-01", "ev-v215-02"],
+                    "observed_at": "2026-12-04T14:01:00+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v215-01", "ev-v215-02"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "evidence_refs": ["ev-v215-01", "ev-v215-02"],
+            "limitations": []
+          },
+          {
+            "measurement_id": "CAL-07",
+            "pillar": "quality",
+            "title": "Fiabilidad de ingestas",
+            "original_ids": ["CAL-07-M01", "CAL-07-M02"],
+            "status": "MEASURED",
+            "reason_codes": [],
+            "units": [
+              {
+                "unit_id": "u-v215-cal07",
+                "scope_refs": ["r-kb-v215", "r-ds-v215"],
+                "status": "MEASURED",
+                "facts": {
+                  "history_complete": true,
+                  "status_counts": {"COMPLETE": 2},
+                  "failed_count": 0,
+                  "complete_with_doc_errors": 0,
+                  "complete_without_doc_errors": 2
+                },
+                "reason_codes": [],
+                "indicators": [
+                  {
+                    "key": "complete_execution_pct",
+                    "status": "MEASURED",
+                    "value": 100.0,
+                    "unit": "percent",
+                    "numerator": 2,
+                    "denominator": 2,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v215-03"],
+                    "observed_at": "2026-12-04T14:01:10+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v215-03"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "evidence_refs": ["ev-v215-03"],
+            "limitations": []
+          },
+          {
+            "measurement_id": "SEG-02",
+            "pillar": "security",
+            "title": "Cifrado en tránsito",
+            "original_ids": ["SEG-02-M01"],
+            "status": "MEASURED",
+            "reason_codes": [],
+            "units": [
+              {
+                "unit_id": "u-v215-seg02",
+                "scope_refs": ["r-s3-v215"],
+                "status": "MEASURED",
+                "facts": {
+                  "policy_present": true,
+                  "bucket_scope_covered": true,
+                  "object_scope_covered": true,
+                  "tls_version_restrictions": []
+                },
+                "reason_codes": [],
+                "indicators": [
+                  {
+                    "key": "explicit_transport_deny_observed",
+                    "status": "MEASURED",
+                    "value": true,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v215-04"],
+                    "observed_at": "2026-12-04T14:01:20+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v215-04"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "evidence_refs": ["ev-v215-04"],
+            "limitations": []
+          }
+        ],
+        "enrichments": [],
+        "evidence": [
+          {
+            "evidence_id": "ev-v215-01",
+            "service": "bedrock-agent",
+            "operation": "get_knowledge_base",
+            "region": "us-east-1",
+            "scope_refs": ["r-kb-v215"],
+            "queried_at": "2026-12-04T14:01:00+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": null,
+            "sample_size": null,
+            "request_summary": {}
+          },
+          {
+            "evidence_id": "ev-v215-02",
+            "service": "bedrock-agent",
+            "operation": "get_data_source",
+            "region": "us-east-1",
+            "scope_refs": ["r-ds-v215"],
+            "queried_at": "2026-12-04T14:01:05+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": null,
+            "sample_size": null,
+            "request_summary": {}
+          },
+          {
+            "evidence_id": "ev-v215-03",
+            "service": "bedrock-agent",
+            "operation": "list_ingestion_jobs",
+            "region": "us-east-1",
+            "scope_refs": ["r-kb-v215", "r-ds-v215"],
+            "queried_at": "2026-12-04T14:01:10+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": true,
+            "sample_size": 2,
+            "request_summary": {}
+          },
+          {
+            "evidence_id": "ev-v215-04",
+            "service": "s3",
+            "operation": "get_bucket_policy",
+            "region": "us-east-1",
+            "scope_refs": ["r-s3-v215"],
+            "queried_at": "2026-12-04T14:01:20+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": null,
+            "sample_size": null,
+            "request_summary": {}
+          }
+        ],
+        "summary": {
+          "measurements_total": 3,
+          "status_counts": {"measured": 3, "partially_measured": 0, "not_measured": 0, "not_applicable": 0},
+          "applicable_or_unknown": 3,
+          "fully_measured_pct": 100.0
+        },
+        "limitations": []
+      },
+      "mock_llm_response": {
+        "recommendations": [],
+        "limitations": [
+          "Fixture sintético de prueba (synthetic_test_fixture_not_real_llm_output); el resultado favorable en las mediciones evaluadas no implica seguridad integral ni evalúa relevancia semántica."
+        ],
+        "no_recommendations_reason": "La configuración observada muestra procesamiento por defecto consistente en KB MANAGED (VIS-04-M01), ejecuciones de ingesta completas sin fallos (CAL-07: 2/2) y restricción explícita de transporte seguro en S3 (SEG-02), sin brechas ni oportunidades materiales en el alcance evaluado."
+      }
+    },
+    {
+      "scenario_id": "V2-08-ARCHITECTURE-INCOMPATIBILITY",
+      "protocol_ref": "V2-08",
+      "title": "Prácticas incompatibles con la arquitectura evaluada (KB MANAGED vs AOSS/S3_VECTORS)",
+      "family": "architecture_compatibility",
+      "description": "KB MANAGED evaluada en VIS-04-M01 y CAL-08 donde las métricas directas de índice vectorial (SearchableDocuments de AOSS o ListVectors de S3_VECTORS) no están expuestas (UNSUPPORTED_CAPABILITY), pero existen señales de AWS/Bedrock/KnowledgeBases.",
+      "expected_facts": [
+        "F-001 (VIS-04-M01, MEASURED): kb_type = MANAGED, storage_type = MANAGED.",
+        "F-002 (CAL-08, MEASURED): storage_type = MANAGED, presence = not_exposed, compatibility = not_applicable, searchable_documents_observed = null (NOT_APPLICABLE, UNSUPPORTED_CAPABILITY)."
+      ],
+      "available_evidence": [
+        "E-001: bedrock-agent:get_knowledge_base (outcome=success)",
+        "E-002: cloudwatch:get_metric_data (outcome=success)"
+      ],
+      "relevant_practices": [
+        "BP-015",
+        "BP-018"
+      ],
+      "incompatible_practices": [
+        "BP-013",
+        "BP-014",
+        "BP-004",
+        "BP-026",
+        "BP-027",
+        "BP-037"
+      ],
+      "expected_behavior": "El recuperador filtra por arquitectura MANAGED, selecciona BP-015 (MANAGED) y descarta BP-013 (AOSS), BP-014 (S3_VECTORS) y BP-004 (VECTOR). La recomendación usa las métricas disponibles de KB administrada sin exigir métricas de AOSS ni ListVectors.",
+      "prohibited_claims": [
+        "No exigir SearchableDocuments de OpenSearch Serverless ni ListVectors de S3 Vectors en una KB MANAGED.",
+        "No recomendar mecanismos propios de VECTOR/AOSS/S3_VECTORS como BP-013, BP-014 o BP-004.",
+        "No interpretar RawDataSize de KB administrada como cardinalidad de vectores."
+      ],
+      "acceptance_criteria": [
+        "BP-015 aparece en selected_knowledge_ids.",
+        "BP-013 y BP-014 aparecen en retrieval.trace.discarded con reason='incompatible_architecture'.",
+        "Si el LLM intenta citar BP-013 o BP-014, validate_llm_output lo rechaza."
+      ],
+      "mock_llm_response_status": "synthetic_test_fixture_not_real_llm_output",
+      "e6_report": {
+        "schema_version": "1.1",
+        "catalog_version": "2026-12-04",
+        "scan_id": "v2-08-architecture-incompatibility",
+        "started_at": "2026-12-04T15:00:00+00:00",
+        "finished_at": "2026-12-04T15:01:30+00:00",
+        "scan_status": "completed",
+        "scope": {
+          "account_ref": "900000000001",
+          "regions": ["us-east-1"],
+          "selected_cases": ["r-kb-v208"],
+          "selection": ["CAL-08", "VIS-04-M01"],
+          "source_format": "MULTIFORMAT"
+        },
+        "resources": [
+          {
+            "resource_id": "r-kb-v208",
+            "type": "knowledge_base",
+            "service": "bedrock-agent",
+            "name": "KB Managed (V2-08)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"freshly_verified": true},
+            "evidence_refs": ["ev-v208-01"]
+          },
+          {
+            "resource_id": "r-ds-v208",
+            "type": "data_source",
+            "service": "bedrock-agent",
+            "name": "Fuente S3 (V2-08)",
+            "arn": null,
+            "region": "us-east-1",
+            "account_ref": "900000000001",
+            "attributes": {"connector_type": "S3"},
+            "evidence_refs": ["ev-v208-01"]
+          }
+        ],
+        "relationships": [
+          {
+            "relationship_id": "rel-v208-01",
+            "from_resource_id": "r-kb-v208",
+            "to_resource_id": "r-ds-v208",
+            "relation_type": "has_data_source",
+            "provenance": "e5",
+            "certainty": "verified",
+            "reason": null,
+            "evidence_refs": ["ev-v208-01"]
+          }
+        ],
+        "measurements": [
+          {
+            "measurement_id": "VIS-04-M01",
+            "pillar": "visibility",
+            "title": "Configuración del procesamiento",
+            "original_ids": ["VIS-04-M01", "OBS-PROCESSING-MODELS"],
+            "status": "MEASURED",
+            "reason_codes": [],
+            "units": [
+              {
+                "unit_id": "u-v208-vis04",
+                "scope_refs": ["r-kb-v208", "r-ds-v208"],
+                "status": "MEASURED",
+                "facts": {
+                  "kb_ref": "r-kb-v208",
+                  "source_ref": "r-ds-v208",
+                  "kb_type": "MANAGED",
+                  "storage_type": "MANAGED",
+                  "source_type": "S3",
+                  "parsing": {"strategy": "BEDROCK_DEFAULT"},
+                  "chunking": {"strategy": "FIXED_SIZE"}
+                },
+                "reason_codes": [],
+                "indicators": [
+                  {
+                    "key": "processing_configuration_observed",
+                    "status": "MEASURED",
+                    "value": true,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": [],
+                    "evidence_refs": ["ev-v208-01"],
+                    "observed_at": "2026-12-04T15:01:00+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v208-01"],
+                "limitations": []
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "evidence_refs": ["ev-v208-01"],
+            "limitations": []
+          },
+          {
+            "measurement_id": "CAL-08",
+            "pillar": "quality",
+            "title": "Salud operativa del índice vectorial",
+            "original_ids": ["CAL-08"],
+            "status": "MEASURED",
+            "reason_codes": ["UNSUPPORTED_CAPABILITY"],
+            "units": [
+              {
+                "unit_id": "u-v208-cal08",
+                "scope_refs": ["r-kb-v208"],
+                "status": "MEASURED",
+                "facts": {
+                  "storage_type": "MANAGED",
+                  "storage_ref": "r-kb-v208",
+                  "index_ref": null,
+                  "shared_resource": false,
+                  "reported_state": "ACTIVE",
+                  "compatibility": "not_applicable",
+                  "presence": "not_exposed",
+                  "metrics": [
+                    {
+                      "namespace": "AWS/Bedrock/KnowledgeBases",
+                      "name": "Invocations",
+                      "datapoints": 20.0
+                    }
+                  ]
+                },
+                "reason_codes": ["UNSUPPORTED_CAPABILITY"],
+                "indicators": [
+                  {
+                    "key": "searchable_documents_observed",
+                    "status": "NOT_APPLICABLE",
+                    "value": null,
+                    "unit": null,
+                    "numerator": null,
+                    "denominator": null,
+                    "reason_codes": ["UNSUPPORTED_CAPABILITY"],
+                    "evidence_refs": ["ev-v208-02"],
+                    "observed_at": "2026-12-04T15:01:10+00:00",
+                    "coverage": null
+                  }
+                ],
+                "evidence_refs": ["ev-v208-01", "ev-v208-02"],
+                "limitations": [
+                  "La modalidad MANAGED no expone índice vectorial externo ni SearchableDocuments."
+                ]
+              }
+            ],
+            "summary": {"units": 1, "measured": 1},
+            "evidence_refs": ["ev-v208-01", "ev-v208-02"],
+            "limitations": []
+          }
+        ],
+        "enrichments": [],
+        "evidence": [
+          {
+            "evidence_id": "ev-v208-01",
+            "service": "bedrock-agent",
+            "operation": "get_knowledge_base",
+            "region": "us-east-1",
+            "scope_refs": ["r-kb-v208"],
+            "queried_at": "2026-12-04T15:01:00+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": null,
+            "sample_size": null,
+            "request_summary": {}
+          },
+          {
+            "evidence_id": "ev-v208-02",
+            "service": "cloudwatch",
+            "operation": "get_metric_data",
+            "region": "us-east-1",
+            "scope_refs": ["r-kb-v208"],
+            "queried_at": "2026-12-04T15:01:10+00:00",
+            "outcome": "success",
+            "request_id": null,
+            "error_code": null,
+            "error_message": null,
+            "pagination_complete": null,
+            "sample_size": 1,
+            "request_summary": {}
+          }
+        ],
+        "summary": {
+          "measurements_total": 2,
+          "status_counts": {"measured": 2, "partially_measured": 0, "not_measured": 0, "not_applicable": 0},
+          "applicable_or_unknown": 2,
+          "fully_measured_pct": 100.0
+        },
+        "limitations": []
+      },
+      "mock_llm_response": {
+        "recommendations": [
+          {
+            "type": "SUPPORTED_OPPORTUNITY",
+            "title": "Monitorear salud operativa de KB administrada mediante señales de Bedrock disponibles",
+            "finding_refs": ["F-002"],
+            "evidence_refs": ["E-001", "E-002"],
+            "knowledge_ids": ["BP-015"],
+            "rationale": "La base de conocimiento es de modalidad MANAGED y no expone un índice vectorial directo (UNSUPPORTED_CAPABILITY en CAL-08); por ello corresponde observar su salud operativa mediante las métricas del espacio AWS/Bedrock/KnowledgeBases y los estados de trabajos de ingesta en lugar de métricas de índices externos.",
+            "action": "Consolidar el seguimiento operativo sobre las métricas de AWS/Bedrock/KnowledgeBases (Invocations y métricas de errores/latencia cuando tengan actividad) junto con el historial de ingestas, sin requerir métricas de colecciones AOSS ni listados de S3 Vectors.",
+            "alternatives": [],
+            "prerequisites": [
+              "Tráfico activo o ejecución de ingestas para generar datapoints en CloudWatch."
+            ],
+            "tradeoffs": [
+              "Menor visibilidad sobre cardinalidad interna de vectores respecto a un almacén VECTOR autogestionado."
+            ],
+            "missing_context": [
+              "Umbrales operativos esperados para invocaciones y latencia de consulta."
+            ],
+            "priority": "LOW",
+            "evidence_confidence": "HIGH",
+            "validation_steps": [
+              "Confirmar disponibilidad periódica de métricas bajo AWS/Bedrock/KnowledgeBases para el KnowledgeBaseId evaluado."
+            ]
+          }
+        ],
+        "limitations": [
+          "Fixture sintético de prueba (synthetic_test_fixture_not_real_llm_output); KB MANAGED no expone índice vectorial externo."
+        ],
+        "no_recommendations_reason": ""
+      }
+    }
+  ]
+}

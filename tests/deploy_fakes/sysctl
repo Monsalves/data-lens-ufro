@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "sysctl $*" >> "$FAKE_DIR/swap.log"

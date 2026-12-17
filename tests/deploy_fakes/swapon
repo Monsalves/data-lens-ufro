@@ -1,0 +1,6 @@
+#!/bin/sh
+# swapon simulado: registra la llamada y añade el archivo a $DL_PROC_SWAPS.
+echo "swapon $*" >> "$FAKE_DIR/swap.log"
+size=$(( $(stat -c %s "$1") / 1024 ))
+[ -f "$DL_PROC_SWAPS" ] || printf 'Filename\tType\tSize\tUsed\tPriority\n' > "$DL_PROC_SWAPS"
+printf '%s\tfile\t%s\t0\t-2\n' "$1" "$size" >> "$DL_PROC_SWAPS"
